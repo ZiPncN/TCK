@@ -15,7 +15,7 @@ import mnzj_characters from "./js/character/character_mnzj.js"
 import r_characters from "./js/character/character_r.js"
 import characters from "./js/character/character.js"
 
-import initGlobalSkills, { globalSkills } from "./js/skill/globalSkill.js"
+import initGlobalSkills, { globalSkills } from "./js/skill/skill_global.js"
 import guaiqi_skills from "./js/skill/skill_guaiqi.js"
 import mnzj_skills from "./js/skill/skill_mnzj.js"
 import skills from "./js/skill/skill.js"
@@ -899,7 +899,7 @@ export default function () {
             author: "TCK",
             diskURL: "",
             forumURL: "",
-            version: "1.5.6",
+            version: "1.5.7",
         },
         files: {},
         connect: true

@@ -83,8 +83,60 @@ export const guaiqi_skills = {
         trigger.num++
       }
     },
+    "tck_fu_sheng": {
+      trigger: {
+        player: "phaseZhunbei"
+      },
+      forced: true,
+      filter(event, player) {
+        return player.maxHp != 3
+      },
+      async content(event, trigger, player) {
+        await player.gainMaxHp(1)
+        await player.recover(1)
+      }
+    },
+    "tck_kao_wen": {
+      forced: true,
+      trigger: {
+        player: "shaHit"
+      },
+      async content(event, trigger, player) {
+        const res = await trigger.target
+          .chooseButton([
+            '请选择一项',
+            [[
+              ["①", `减1体力上限`],
+              ["②", `判定，若不为♥，减等同于你体力的体力，若为♥，${get.translation(player)}减1点体力上限。`],
+            ], "textbutton",]
+          ], true)
+          .forResult();
+        if (res.bool) {
+          switch (res.links[0]) {
+            case '①':
+              await trigger.target.loseMaxHp(1)
+              break;
+            case '②':
+              const res1 = await trigger.target.judge(card => {
+                if (get.suit(card) == "heart") return -1
+                return 1
+              }).forResult()
+              if (get.suit(res1) == "heart") {
+                await player.loseMaxHp(1)
+              } else {
+                await trigger.target.loseHp(trigger.target.hp)
+              }
+              break;
+          }
+        }
+      }
+    },
   },
   translate: {
+    "tck_kao_wen": "拷问",
+    "tck_kao_wen_info": "你的杀命中后目标选择：<br/>①减1体力上限。<br/>②判定，若不为♥，减等同于体力的体力，若为♥，你减1点体力上限。",
+    "tck_fu_sheng": "复生",
+    "tck_fu_sheng_info": "回合开始，若你的体力上限不为3，则你+1体力上限和+1体力。",
     "tck_niu_qu": "扭曲",
     "tck_niu_qu_info": "你的回合开始时，你令其他所有人体力上限减半（向上取整），于你回合结束回复之。",
     "tck_ni_wang": "溺亡",
