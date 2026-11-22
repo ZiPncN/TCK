@@ -73,7 +73,42 @@ const TCKUtil = {
       ...arr1.filter(item => !set2.has(item)),
       ...arr2.filter(item => !set1.has(item))
     ]
-  }
-};
+  },
+  /**
+ * 按比例计算分配整数，保证总和 = total
+ * @param {number} total    可分配总数
+ * @param {Array<{source: object, num: number}>} obtains  每人原本获得的数
+ * @param {boolean} tieByObtain 并列时优先给原获得多者
+ * @returns {Array<{source: object, num: number}>}  每人应还数量
+ */
+  proportionalDistribute(total, obtains, tieByObtain = true) {
+    const nums = obtains.map(o => o.num);
+    const sum = nums.reduce((s, n) => s + n, 0);
 
-export default TCKUtil;
+    // 1. 理论值
+    const exact = nums.map(n => total * n / sum);
+    // 2. 向下取整
+    const result = exact.map(e => Math.floor(e));
+    // 3. 剩余名额
+    let remain = total - result.reduce((a, b) => a + b, 0);
+
+    // 4. 按小数部分降序，补剩余名额
+    const order = exact
+      .map((e, i) => ({
+        i,
+        frac: e - Math.floor(e),
+        orig: nums[i],
+      }))
+      .sort((a, b) => {
+        if (b.frac !== a.frac) return b.frac - a.frac;
+        return tieByObtain ? b.orig - a.orig : a.i - b.i;
+      });
+
+    for (let k = 0; k < remain; k++) result[order[k].i] += 1;
+
+    // 5. 转回数组，source 保持原对象引用
+    return obtains.map((o, i) => ({ source: o.source, num: result[i] }));
+  }
+}
+
+export default TCKUtil

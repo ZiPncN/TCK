@@ -9282,8 +9282,1038 @@ export const skills = {
         }
       },
     },
+    "tck_long_yin": {
+      init: (player) => {
+        game.addGlobalSkill("tck_long_yin_order");
+      },
+      onremove: (player) => {
+        if (!game.hasPlayer((current) => current.hasSkill("tck_long_yin", null, null, false), true)) {
+          game.removeGlobalSkill("tck_long_yin_order");
+        }
+      },
+      trigger: { global: "useCard" },
+      filter(event, player) {
+        return event.card.name == "sha" && player.countCards("he") > 0 && event.player.isPhaseUsing();
+      },
+      direct: true,
+      logTarget: "player",
+      async content(event, trigger, player) {
+        let go = false;
+        if (get.attitude(player, trigger.player) > 0) {
+          if (get.color(trigger.card) == "red") {
+            go = true;
+          } else if (trigger.addCount === false || !trigger.player.isPhaseUsing()) {
+            go = false;
+          } else if (!trigger.player.hasSkill("paoxiao") && !trigger.player.hasSkill("tanlin3") && !trigger.player.hasSkill("zhaxiang2") && !trigger.player.hasSkill("fengnu") && !trigger.player.getEquip("zhuge")) {
+            var nh = trigger.player.countCards("h");
+            if (player == trigger.player) {
+              go = player.countCards("h", "sha") > 0;
+            } else if (nh >= 4) {
+              go = true;
+            } else if (player.countCards("h", "sha")) {
+              if (nh == 3) {
+                go = Math.random() < 0.8;
+              } else if (nh == 2) {
+                go = Math.random() < 0.5;
+              }
+            } else if (nh >= 3) {
+              if (nh == 3) {
+                go = Math.random() < 0.5;
+              } else if (nh == 2) {
+                go = Math.random() < 0.2;
+              }
+            }
+          }
+        }
+        if (go && !event.isMine() && !event.isOnline() && player.hasCard((card) => get.value(card) < 6 && lib.filter.cardDiscardable(card, player, event.name), "he")) {
+          await game.delayx();
+        }
+        const result = await player.chooseBool({
+          prompt: get.prompt("tck_long_yin"),
+          prompt2: (get.color(trigger.card) == "red" ? "摸2张牌" : "摸1张牌") + (get.suit(trigger.card) == "heart" ? "" : "并弃置1张牌") + "，令" + get.translation(trigger.player) + "本次使用的【杀】不计入使用次数",
+        }).set("go", go).forResult();
+        if (!result.bool) return
+        if (get.color(trigger.card) == "red") {
+          await player.draw(2)
+        } else {
+          await player.draw(1)
+        }
+        if (get.suit(trigger.card) != "heart") {
+          await player.chooseToDiscard("he", 1, true);
+        }
+        if (trigger.addCount !== false) {
+          trigger.addCount = false;
+          const stat = trigger.player.getStat().card;
+          const name = trigger.card.name;
+          if (typeof stat[name] === "number") {
+            stat[name]--;
+          }
+        }
+      },
+      subSkill: {
+        "order": {
+          mod: {
+            aiOrder: (player, card, num) => {
+              if (num && card.name === "sha" && get.color(card) === "red") {
+                let gp = game.findPlayer((current) => {
+                  return current.hasSkill("tck_long_yin") && current.hasCard((i) => true, "he");
+                });
+                if (gp) {
+                  return num + 0.15 * Math.sign(get.attitude(player, gp));
+                }
+              }
+            }
+          },
+          trigger: { player: "dieAfter" },
+          filter: (event, player) => {
+            return !game.hasPlayer((current) => current.hasSkill("tck_long_yin", null, null, false), true);
+          },
+          silent: true,
+          forceDie: true,
+          charlotte: true,
+          content: () => {
+            game.removeGlobalSkill("tck_long_yin_order");
+          }
+        }
+      }
+    },
+    "tck_skill_kuang_fu": {
+      trigger: {
+        source: "damageEnd"
+      },
+      filter(event, player) {
+        return event.card && get.name(event.card) == 'sha' && event.player.hasCards("he")
+      },
+      async content(event, trigger, player) {
+        const res = await player
+          .chooseButton([
+            '请选择一项',
+            [[["①", `获得其1张装备`], ["②", `弃1张牌获得其1张牌`]], "textbutton"]
+          ], true)
+          .forResult()
+        if (res.bool) {
+          switch (res.links[0]) {
+            case '①':
+              await player.gainPlayerCard("e", 1, true, trigger.player)
+              break
+            case '②':
+              await player.chooseToDiscard("he", 1, true)
+              await player.gainPlayerCard("he", 1, true, trigger.player)
+              break
+          }
+        }
+      }
+    },
+    "tck_shang_jiang": {
+      trigger: { player: "useCardToPlayered" },
+      check(event, player) {
+        return get.attitude(player, event.target) <= 0;
+      },
+      filter(event, player) {
+        return event.card.name === "sha";
+      },
+      logTarget: "target",
+      preHidden: true,
+      async content(event, trigger, player) {
+        const res = await player.judge(card => {
+          if (["red", "black"].includes(get.color(card))) return 1
+          return -1
+        }).forResult()
+        if (get.color(res) == "red") {
+          const res1 = await trigger.target.chooseToDiscard(1, "he", "请弃置一张牌，否则不能使用闪").forResult()
+          if (!res1.bool) {
+            trigger.getParent()?.directHit.add(trigger.target)
+          }
+        } else if (get.color(res) == "black") {
+          trigger.target.addTempSkill("qinggang2")
+          trigger.target.storage.qinggang2.add(trigger.card)
+          trigger.target.markSkill("qinggang2")
+        }
+      }
+    },
+    "tck_bao_qi2": {
+      init(player) {
+        player.addSkill("tck_bao_qi2_count");
+      },
+      onremove(player) {
+        player.removeSkill("tck_bao_qi2_count");
+      },
+      sync(player) {
+        const history = player.actionHistory;
+        let num = 0;
+        for (let i = 0; i < history.length; i++) {
+          for (let j = 0; j < history[i].lose.length; j++) {
+            const loseEvent = history[i].lose[j];
+            const es = loseEvent.es;
+            if (es?.length) {
+              num += es.filter((card) => get.type(card) === "equip").length;
+            }
+          }
+        }
+        player.setStorage("tck_bao_qi2", num, true);
+      },
+      intro: {
+        content: "已从装备区失去过#张装备牌"
+      },
+      trigger: {
+        player: "phaseDrawEnd"
+      },
+      async content(event, trigger, player) {
+        await player.draw(5)
+        const num = 5 - player.countMark("tck_bao_qi2")
+        if (num > 0) {
+          await player.chooseToDiscard(num, true, "he")
+        } else {
+          await player.chooseUseTarget("是否视为使用一张无距离限制的【杀】？", { name: "sha" }, false, "nodistance")
+        }
+      },
+      subSkill: {
+        "count": {
+          forced: true,
+          silent: true,
+          popup: false,
+          trigger: {
+            player: "loseEnd"
+          },
+          filter(event, player) {
+            const es = event.es;
+            return es?.some((card) => get.type(card) === "equip");
+          },
+          async content(event, trigger, player) {
+            lib.skill.tck_bao_qi2.sync(player);
+          }
+        },
+      },
+    },
+    "tck_tian_ming": {
+      trigger: { target: "useCardToTargeted" },
+      check(event, player) {
+        var cards = player.getCards("h");
+        if (cards.length <= 2) {
+          for (var i = 0; i < cards.length; i++) {
+            if (cards[i].name == "shan" || cards[i].name == "tao") {
+              return false;
+            }
+          }
+        }
+        return true;
+      },
+      filter(event, player) {
+        return event.card.name == "sha" && player.hasCards("he")
+      },
+      async content(event, trigger, player) {
+        await player.chooseToDiscard(2, true, "he")
+        await player.draw(2)
+      },
+      ai: {
+        effect: {
+          target_use(card2, player2, target2, current) {
+            if (card2.name == "sha") {
+              return [1, 0.5];
+            }
+          }
+        }
+      }
+    },
+    "tck_mi_zhao": {
+      enable: "phaseUse",
+      filter(event, player) {
+        return player.countCards("h") > 0
+      },
+      position: "h",
+      filterCard: true,
+      selectCard: -1,
+      discard: false,
+      lose: false,
+      delay: false,
+      filterTarget(card, player, target) {
+        if (player == target) {
+          return false
+        }
+        if (ui.selected.targets.length === 1) {
+          return target.canCompare(ui.selected.targets[0])
+        }
+        return true
+      },
+      targetprompt: ["给牌目标", "拼点目标"],
+      selectTarget: 2,
+      multitarget: true,
+      async content(event, trigger, player) {
+        await player.give(event.cards, event.targets[0])
+        const res = await event.targets[0].chooseToCompare(event.targets[1]).forResult()
+        if (!res.tie) {
+          let players = [event.targets[1], event.targets[0]]
+          if (res.bool) {
+            players.reverse()
+          }
+          await players[0].useCard(players[1], { name: "sha" }, false)
+        }
+      }
+    },
+    "tck_lian_suo": {
+      trigger: {
+        player: "phaseJieshu"
+      },
+      async content(event, trigger, player) {
+        const res = await player
+          .chooseButton([
+            '请选择一项',
+            [[["①", `横置一人`], ["②", `获得一横置人一张牌`], ["③", `重置一横置人并对其造成1点伤害`]], "textbutton"]
+          ], true)
+          .forResult()
+        if (res.bool) {
+          switch (res.links[0]) {
+            case '①':
+              const res1 = await player.chooseTarget("请选择横置一名角色", true, (card, player, target) => !target.isLinked()).forResult()
+              await res1.targets[0].link(true)
+              break
+            case '②':
+              const res2 = await player.chooseTarget("请选择一名横置的角色", true, (card, player, target) => target.isLinked()).forResult()
+              await player.gainPlayerCard(res2.targets[0], 1, "he", true)
+              break
+            case '③':
+              const res3 = await player.chooseTarget("请选择一名横置的角色", true, (card, player, target) => target.isLinked()).forResult()
+              await res3.targets[0].link(false)
+              await res3.targets[0].damage(player, 1)
+              break
+          }
+        }
+      }
+    },
+    "tck_heng_jiang": {
+      enable: "phaseUse",
+      usable: 1,
+      filterCard: true,
+      position: "he",
+      viewAs: { name: "tiesuo" },
+      viewAsFilter(player) {
+        if (!player.hasCards("he")) {
+          return false
+        }
+      },
+      prompt: "将一张牌当铁索连环使用",
+      check(card) {
+        return 4 - get.value(card)
+      },
+      mod: {
+        maxHandcard(player, num) {
+          if (player.isLinked()) {
+            return num + 3
+          }
+        }
+      }
+    },
+    "tck_shen_zhu": {
+      trigger: { player: "useCardAfter" },
+      forced: true,
+      filter(event, player) {
+        return event.card.name === "sha"
+      },
+      async content(event, trigger, player) {
+        const result2 = await player.chooseControl().set("choiceList", ["摸1张牌，出杀+1", "摸3张牌，出杀-1"]).set("ai", () => _status.event.player.hasSha() ? 0 : 1).forResult()
+        if (result2.index === 0) {
+          await player.draw()
+          player.addTempSkill("tck_shen_zhu_more", { player: "phaseJieshuAfter" })
+          player.addMark("tck_shen_zhu_more", 1, false)
+        } else {
+          await player.draw(3)
+          player.removeMark("tck_shen_zhu_less")
+        }
+      },
+      subSkill: {
+        "more": {
+          charlotte: true,
+          onremove: true,
+          mod: {
+            cardUsable(card, player, num) {
+              if (card.name === "sha") {
+                return num + player.countMark("tck_shen_zhu_more")
+              }
+            }
+          }
+        }
+      }
+    },
+    "tck_hu_yi": {
+      enable: "phaseUse",
+      usable: 1,
+      filterTarget(card, player, target) {
+        return player.canCompare(target)
+      },
+      filter(event, player) {
+        return player.hasCards("h")
+      },
+      async content(event, target, player) {
+        const { bool } = await player.chooseToCompare(event.target).forResult()
+        if (bool) {
+          player.addTempSkill("tck_hu_yi_effect", { player: "phaseJieshuAfter" })
+        } else {
+          player.addTempSkill("tck_hu_yi_deeffect", { player: "phaseJieshuAfter" })
+        }
+      },
+      subSkill: {
+        "effect": {
+          mod: {
+            selectTarget(card, player, range) {
+              if (card.name == "sha" && range[1] != -1) {
+                range[1]++
+              }
+            },
+            cardUsable(card, player, num) {
+              if (card.name == "sha") {
+                return num + 1
+              }
+            }
+          },
+          charlotte: true
+        },
+        "deeffect": {
+          mod: {
+            cardEnabled(card) {
+              if (card.name == "sha") {
+                return false;
+              }
+            }
+          },
+          charlotte: true
+        },
+      },
+    },
+    "tck_pao_xiao": {
+      trigger: { player: "shaMiss" },
+      forced: true,
+      async content(event, trigger, player) {
+        await player.addMark("tck_pao_xiao_effect", 1)
+      },
+      mod: {
+        cardUsable(card, player, num) {
+          if (card.name == "sha" && !player.isTempBanned("tck_pao_xiao")) {
+            return Infinity
+          }
+        }
+      },
+      group: ["tck_pao_xiao_effect"],
+      subSkill: {
+        "effect": {
+          trigger: { source: "damageBegin" },
+          forced: true,
+          sub: true,
+          sourceSkill: "tck_pao_xiao",
+          filter(event, player) {
+            return event.card && event.card.name == "sha" && player.countMark("tck_pao_xiao_effect") > 0
+          },
+          onremove: true,
+          async content(event, trigger, player) {
+            trigger.num += player.countMark("tck_pao_xiao_effect")
+            player.removeSkill("tck_pao_xiao_effect")
+          },
+          intro: { content: "你的下一张杀伤害基数+#" }
+        },
+      },
+    },
+    "tck_zhen_han": {
+      enable: "phaseUse",
+      usable: 1,
+      filterTarget(card, player, target) {
+        return player.canCompare(target)
+      },
+      filter(event, player) {
+        return player.hasCards("h")
+      },
+      async content(event, target, player) {
+        const { bool } = await player.chooseToCompare(event.target).forResult()
+        if (bool) {
+          player.addTempSkill("tck_zhen_han_effect", { player: "phaseJieshuAfter" })
+        } else {
+          player.tempBanSkill("tck_pao_xiao", { player: "phaseJieshuAfter" })
+        }
+      },
+      subSkill: {
+        "effect": {
+          enable: ["chooseToUse", "chooseToRespond"],
+          filterCard(card) {
+            return get.color(card) === "black"
+          },
+          position: "h",
+          viewAs: { name: "sha" },
+          viewAsFilter(player) {
+            if (!player.hasCards("h", { color: "black" })) {
+              return false;
+            }
+          },
+          prompt: "将一张黑色手牌当杀使用",
+          check(card) {
+            return 4 - get.value(card);
+          }
+        }
+      },
+    },
+    "tck_wu_hui": {
+      charlotte: true,
+      forced: true,
+      mod: {
+        targetEnabled: function (card, player, target) {
+          if (card.name == 'sha') {
+            return false
+          }
+        }
+      },
+    },
+    "tck_bu_qu": {
+      trigger: {
+        player: "dying"
+      },
+      async content(event, trigger, player) {
+        const res = await player.judge(card => {
+          if (get.suit(card) == "heart") {
+            return 2
+          } else if (get.suit(card) != "spade") {
+            return 1
+          }
+          return -1
+        }).forResult()
+        if (get.suit(res) == "heart") {
+          await player.recoverTo(2)
+        } else if (get.suit(res) != "spade") {
+          await player.recoverTo(1)
+        }
+      }
+    },
+    "tck_jiao_zi": {
+      charlotte: true,
+      forced: true,
+      trigger: {
+        source: "damageBegin"
+      },
+      async content(event, trigger, player) {
+        trigger.num += 1
+      },
+      group: ["tck_jiao_zi_max"],
+      subSkill: {
+        "max": {
+          charlotte: true,
+          forced: true,
+          trigger: {
+            player: "damageBegin"
+          },
+          filter(event, player) {
+            return player.isMaxHandcard(true)
+          },
+          async content(event, trigger, player) {
+            trigger.num += 1
+          },
+        },
+      },
+    },
+    "tck_fu_qi": {
+      charlotte: true,
+      forced: true,
+      trigger: {
+        player: "useCard"
+      },
+      filter(event, player) {
+        return event.targets.some(target => get.distance(target, player) == 1)
+      },
+      async content(event, trigger, player) {
+        trigger.directHit.addArray(trigger.targets.filter(target => get.distance(target, player) == 1))
+      }
+    },
+    "tck_gong_qi": {
+      enable: "phaseUse",
+      usable: 1,
+      filter(event, player) {
+        return player.hasCards("he")
+      },
+      filterCard: true,
+      position: "he",
+      filterTarget(card, player, target) {
+        return player != target && target.hasCards("he")
+      },
+      async content(event, trigger, player) {
+        const res = await player.discardPlayerCard(1, true, "he", event.target).forResult()
+        if (get.type(event.cards[0]) == "equip" || get.type(res.cards[0]) == "equip") {
+          await player.draw(1)
+        }
+      }
+    },
+    "tck_jie_fan": {
+      unique: true,
+      skillAnimation: true,
+      limited: true,
+      enable: "phaseUse",
+      filter(event, player) {
+        if (player.storage.tck_jie_fan) return false
+        return true
+      },
+      filterTarget: true,
+      async content(event, trigger, player) {
+        await player.awakenSkill("tck_jie_fan")
+        const others = [...game.players.filter(p => p != event.target)]
+        for (let p of others) {
+          const options = ["令其摸2张牌"]
+          if (p.hasCards("he")) {
+            options.unshift("弃2张牌")
+          }
+          const res = await p.chooseControl(options, true)
+            .set('prompt', '请选择一项')
+            .set('prompt2', `${get.translation(player)}【解烦】选择的目标为：${get.translation(event.target)}`)
+            .forResult()
+          switch (res.control) {
+            case '弃2张牌':
+              await p.chooseToDiscard(true, "he", 2)
+              break
+            case '令其摸2张牌':
+              await event.target.draw(2)
+              break
+          }
+        }
+        player.storage.tck_jie_fan = true
+      },
+    },
+    "tck_ji_ang": {
+      trigger: {
+        player: "useCard",
+        target: "useCardToTargeted"
+      },
+      filter(event, player) {
+        if (event.name == "useCardToTargeted" && event.player == player) {
+          return false
+        }
+        return get.color(event.card) == "red"
+      },
+      forced: true,
+      async content(event, trigger, player) {
+        await player.draw()
+      }
+    },
+    "tck_hun_zi": {
+      skillAnimation: true,
+      juexingji: true,
+      derivation: ["yingzi", "gzyinghun"],
+      trigger: { player: "changeHpEnd" },
+      filter(event, player) {
+        return player.hp <= 2 && !player.storage.tck_hun_zi
+      },
+      forced: true,
+      async content(event, trigger, player) {
+        await player.awakenSkill(event.name)
+        await player.loseMaxHp()
+        await player.addSkills(["yingzi", "gzyinghun"])
+      }
+    },
+    "tck_lie_zhi": {
+      usable: 1,
+      trigger: {
+        target: "useCardToTargeted"
+      },
+      filter(event, player) {
+        return event.player != player
+      },
+      async content(event, trigger, player) {
+        const result = await player.chooseToPSS(trigger.player).forResult()
+        if (result?.bool) {
+          const evt = trigger.getParent(1)
+          evt.targets.length = 0
+          evt.all_excluded = true
+          await trigger.cancel()
+          await player.gain(trigger.cards, "gain2")
+        }
+      }
+    },
+    "tck_gong_shi": {
+      trigger: {
+        player: "phaseZhunbei"
+      },
+      filter(event, player) {
+        return player.isDamaged()
+      },
+      direct: true,
+      async content(event, trigger, player) {
+        const loseHp = await player.getDamagedHp(true)
+        const res = await player.chooseTarget(get.prompt(event.name), loseHp)
+          .set('prompt2', `可弃置至多${loseHp}名角色各一张牌`)
+          .forResult()
+        if (!res.bool) return
+        const targets = res.targets
+        for (let target of targets) {
+          await player.discardPlayerCard(target, 1, "he", true)
+        }
+      }
+    },
+    "tck_sui_ren": {
+      unique: true,
+      skillAnimation: true,
+      limited: true,
+      enable: "phaseUse",
+      filter(event, player) {
+        if (player.storage.tck_sui_ren) return false
+        return true
+      },
+      filterTarget: true,
+      async content(event, trigger, player) {
+        await player.awakenSkill("tck_sui_ren")
+        await event.target.draw(3)
+        await player.gainMaxHp(1)
+        await player.recover(1)
+        await player.removeSkills(["chongzhen"])
+        player.storage.tck_sui_ren = true
+      },
+    },
+    "tck_zhong_yong": {
+      trigger: { player: "shaMiss" },
+      filter(event, player) {
+        return event.responded && get.itemtype(event.responded.cards) == "cards"
+      },
+      direct: true,
+      async content(event, trigger, player) {
+        const cards = trigger.cards.concat(trigger.responded.cards)
+        const res = await player.chooseTarget({
+          prompt: `忠勇：将${get.translation(cards)}交给一名角色`,
+        }).set("source", trigger.target).forResult()
+        const target = res.targets[0]
+        player.logSkill("tck_zhong_yong", target);
+        await target.gain(cards, "gain2")
+        if (get.suit(trigger.responded.cards) == "heart") {
+          await player.draw(2)
+        }
+      }
+    },
+    "tck_an_guo": {
+      enable: "phaseUse",
+      usable: 1,
+      filter(event, player) {
+        return game.hasPlayer(p => p.hasCards("e"))
+      },
+      filterTarget(card, player, target) {
+        return target.hasCards("e")
+      },
+      async content(event, trigger, player) {
+        const equips = await event.target.getCards("e")
+        await event.target.gain(equips, "gain2")
+        await player.draw(equips.length)
+      }
+    },
+    "tck_ding_bang": {
+      enable: "phaseUse",
+      filter(event, player) {
+        return player.hasCards("he") && player.canMoveCard()
+      },
+      position: "he",
+      filterCard: true,
+      async content(event, trigger, player) {
+        await player.moveCard(true)
+      }
+    },
+    "tck_ji_nu": {
+      trigger: { player: "phaseDrawBegin1" },
+      filter(event, player) {
+        return !event.numFixed
+      },
+      async content(event, trigger, player) {
+        const res = await player.chooseToDiscard("he", [1, Infinity]).forResult()
+        if (!res.bool) return
+        const redCardNum = res.cards.reduce((acc, cur) => {
+          if (get.color(cur) === 'red') return acc + 1
+          return acc
+        }, 0)
+        await player.draw(res.cards.length ? res.cards.length * 2 : 0)
+        await player.draw(redCardNum)
+        trigger.changeToZero()
+        await game.delay()
+      }
+    },
+    "tck_ji_lie": {
+      trigger: { player: "useCardEnd" },
+      filter(event, player) {
+        return get.color(event.card) == "red"
+      },
+      async content(event, trigger, player) {
+        await player.loseHp(1)
+        const res = await player
+          .chooseButton([
+            "请选择一项",
+            [[["①", `令一个人摸1张牌`],
+            ["②", `弃一个人一张牌`],
+            ], "textbutton"]
+          ], true)
+          .forResult()
+        if (res.bool) {
+          switch (res.links[0]) {
+            case '①':
+              const res1 = await player.chooseTarget("令一个人摸1张牌", 1, true).forResult()
+              await res1.targets[0].draw(1)
+              break
+            case '②':
+              const res2 = await player.chooseTarget("弃一个人一张牌", 1, true).forResult()
+              await player.discardPlayerCard(res2.targets[0], 1, true, "he")
+              break
+          }
+        }
+      }
+    },
+    "tck_tong_yi": {
+      init(player) {
+        player.storage.tck_tong_yi = []
+      },
+      enable: "phaseUse",
+      usable: 1,
+      filterTarget(card, player, target) {
+        return player != target
+      },
+      selectTarget: [1, Infinity],
+      async content(event, trigger, player) {
+        for (let t of event.targets) {
+          const res = await player.gainPlayerCard(t.countCards("h"), true, t, "h").forResult()
+          if (!res.bool) continue
+          player.storage.tck_tong_yi.push({
+            source: t,
+            num: res.cards.length
+          })
+        }
+        await player.updateMark("tck_tong_yi")
+      },
+      group: ["tck_tong_yi_jieshu"],
+      subSkill: {
+        "jieshu": {
+          charlotte: true,
+          forced: true,
+          trigger: {
+            player: "phaseJieshu"
+          },
+          filter(event, player) {
+            return player.storage.tck_tong_yi.length > 0
+          },
+          async content(event, trigger, player) {
+            // 计算获取的总数
+            const totalGain = player.storage.tck_tong_yi.reduce((acc, cur) => acc += cur.num, 0)
+            const handCardNum = player.countCards("h")
+            if (totalGain > 0 || handCardNum > 0) {
+              const total = Math.min(totalGain, handCardNum)
+              const res = TCKUtil.proportionalDistribute(total, player.storage.tck_tong_yi)
+              for (let r of res) {
+                if (r.num <= 0) continue
+                await player.chooseToGive(true, r.num, r.source)
+              }
+            }
+            player.storage.tck_tong_yi = []
+            await player.updateMark("tck_tong_yi")
+          }
+        },
+      },
+    },
+    "tck_bao_nue": {
+      global: "tck_bao_nue_skill",
+      subSkill: {
+        "skill": {
+          enable: "phaseUse",
+          prompt: "可自减一点体力令其他拥有【暴虐】的角色选择一项：<br/>①摸2张牌。<br/>②回复1点体力。",
+          filter(event, player) {
+            return game.hasPlayer(p => p != player && p.hasSkill("tck_bao_nue"))
+          },
+          async content(event, trigger, player) {
+            await player.loseHp(1)
+            const players = [...game.players.filter(p => p != player && p.hasSkill("tck_bao_nue"))]
+            for (let p of players) {
+              const res = await p
+                .chooseButton([
+                  "请选择一项",
+                  [[["①", `摸2张牌`],
+                  ["②", `回复1点体力`],
+                  ], "textbutton"]
+                ], true)
+                .forResult()
+              if (res.bool) {
+                switch (res.links[0]) {
+                  case '①':
+                    await p.draw(2)
+                    break
+                  case '②':
+                    await p.recover(1)
+                    break
+                }
+              }
+            }
+          }
+        },
+      },
+    },
+    "tck_xing_yin_ling": {
+      trigger: {
+        target: "useCardToTargeted"
+      },
+      charlotte: true,
+      forced: true,
+      async content(event, trigger, player) {
+        await player.draw(2)
+      }
+    },
+    "tck_xing_jie_ying": {
+      trigger: {
+        global: "phaseZhunbei"
+      },
+      forced: true,
+      filter(event, player) {
+        return !event.player.hasSkill("tck_xing_jie_ying_mark")
+      },
+      async content(event, trigger, player) {
+        await trigger.player.addSkill("tck_xing_jie_ying_mark")
+        await trigger.player.markAuto("tck_xing_jie_ying_mark", [player])
+      },
+      subSkill: {
+        "mark": {
+          sub: true,
+          sourceSkill: "tck_xing_jie_ying",
+          mark: true,
+          marktext: "营",
+          intro: {
+            name2: "营",
+            content: "mark"
+          },
+          charlotte: true,
+          forced: true,
+          popup: false,
+          trigger: {
+            player: "phaseJieshu"
+          },
+          onremove(player) {
+            player.unmarkAuto("tck_txhd_fu_ru_p", player.getStorage("tck_xing_jie_ying_mark"))
+          },
+          async content(event, trigger, player) {
+            if (player.countCards("h") > 0) {
+              const source = await player.getStorage("tck_xing_jie_ying_mark")[0]
+              await player.give(player.getCards("h"), source)
+            }
+            await player.removeSkill("tck_xing_jie_ying_mark")
+          },
+          mod: {
+            maxHandcard: function (player, num) {
+              return num + 1
+            }
+          },
+        },
+      },
+    },
+    "tck_san_chen": {
+      enable: "phaseUse",
+      usable: 3,
+      filterTarget: true,
+      async content(event, trigger, player) {
+        const target = event.target
+        await target.draw(1)
+        await target.chooseToDiscard(1, true, "he")
+
+        // 同一个人后续效果
+        const history = await player.getHistory("useSkill")
+        if (history.length >= 3) {
+          const lastThree = history.slice(-3)
+          const first = lastThree[0]?.targets?.[0]
+          const allSame = lastThree.every(item => item.targets?.[0] === first)
+          if (!allSame) return
+          const res = await player.chooseBool("是否摸3弃3？").forResult()
+          if (!res.bool) return
+          await target.draw(3)
+          await target.chooseToDiscard(3, true, "he")
+        }
+      },
+    },
+    "tck_mie_wu": {
+      enable: "chooseToUse",
+      filterCard: true,
+      position: "he",
+      viewAs: { name: "chuqibuyi", storage: { "tck_mie_wu": true } },
+      viewAsFilter(player) {
+        if (!player.hasCards("he")) {
+          return false
+        }
+      },
+      prompt: "将一张牌当出其不意使用",
+      group: ["tck_mie_wu_noDamage"],
+      subSkill: {
+        "noDamage": {
+          forced: true,
+          charlotte: true,
+          trigger: { player: "useCardAfter" },
+          filter(event, player) {
+            return event.skill == "tck_mie_wu" && !game.hasPlayer2((target) => target.hasHistory("damage", (evt) => evt.card == event.card), true)
+          },
+          async content(event, trigger, player) {
+            await player.tempBanSkill("tck_mie_wu", { global: "roundStart" })
+          }
+        },
+      }
+    },
+
   },
   translate: {
+    "tck_san_chen": "三陈",
+    "tck_san_chen_info": "出牌阶段限3次，你令一个人摸1弃1，若你3次指定目标为同一人，则你可摸3弃3。",
+    "tck_mie_wu": "灭吴",
+    "tck_mie_wu_info": "你可将1张牌当“出其不意”使用，若你因此技能转化的“出其不意”未造成伤害，则你本轮本技能失效。",
+    "tck_xing_yin_ling": "银铃",
+    "tck_xing_yin_ling_info": "你被牌指定为目标时，你摸2张牌。（锁定技）",
+    "tck_xing_jie_ying": "劫营",
+    "tck_xing_jie_ying_mark": "营",
+    "tck_xing_jie_ying_info": "每人回合开始，其获得“营”标记（标记效果：手牌上限+1），每人回合结束，失去“营”标记并将所有手牌交给你。",
+    "tck_tong_yi": "统一",
+    "tck_tong_yi_info": "出牌阶段限一次，你可将任意角色的所有手牌获得之，然后你于回合结束归还相应数量的手牌。（若不足则按比例分配）",
+    "tck_bao_nue": "暴虐",
+    "tck_bao_nue_info": "其他角色可自减一点体力令你选择一项：<br/>①摸2张牌。<br/>②回复1点体力。",
+    "tck_ji_nu": "激怒",
+    "tck_ji_nu_info": "摸牌阶段，你可放弃摸牌，然后弃X张牌摸回2X张牌。其中每有一张红色牌，你就再次摸一张牌。",
+    "tck_ji_lie": "激烈",
+    "tck_ji_lie_info": "你使用红牌后，你可流失一点体力选择：<br/>①令一个人摸1张牌。<br/>②弃一个人一张牌。",
+    "tck_an_guo": "安国",
+    "tck_an_guo_info": "出牌阶段限一次，你选择一人，令其收回所有装备，然后你摸等同于收回装备数的牌。",
+    "tck_ding_bang": "定邦",
+    "tck_ding_bang_info": "出牌阶段，你可弃1张牌，移动场上一张牌。",
+    "tck_zhong_yong": "忠勇",
+    "tck_zhong_yong_info": "当你使用的杀被闪，则你令一人获得其中的杀和闪，然后若该闪为♥，则你摸2张牌。",
+    "tck_sui_ren": "随仁",
+    "tck_sui_ren_info": "限定技，你令1名玩家摸3张牌，然后你+1体力上限和体力，然后失去冲阵。",
+    "tck_lie_zhi": "烈直",
+    "tck_lie_zhi_info": "每名角色限一次，你被指定牌目标时，你可与来源猜拳，若你赢，你令此牌无效，然后你获得此牌。",
+    "tck_gong_shi": "弓矢",
+    "tck_gong_shi_info": "回合开始，你可弃置X名角色各一张牌。（X为你已损失体力）",
+    "tck_ji_ang": "激昂",
+    "tck_ji_ang_info": "当有人对你或你对一人使用红牌，则你摸一张牌。",
+    "tck_hun_zi": "魂姿",
+    "tck_hun_zi_info": "觉醒技，若你的体力不大于2，则你减1点体力上限并获得技能英姿，英魂。",
+    "tck_jie_fan": "解烦",
+    "tck_jie_fan_info": "限定技，你指定一人，其他人选一项：<br/>①弃2张牌（至少为1）<br/>②令其摸2张牌。",
+    "tck_gong_qi": "弓骑",
+    "tck_gong_qi_info": "出牌阶段限一次，你可以弃一张牌，弃一人一张牌，若你弃的牌或你弃该人的牌为装备，则你摸1张牌。",
+    "tck_jiao_zi": "骄恣",
+    "tck_jiao_zi_info": "你造成的伤害+1，若你手牌数最多，你受到的伤害+1。（锁定技）",
+    "tck_fu_qi": "伏骑",
+    "tck_fu_qi_info": "与你距离为1的角色不能响应或抵消你的牌。（锁定技）",
+    "tck_wu_hui": "无悔",
+    "tck_wu_hui_info": "你不能成为杀的目标。（锁定技）",
+    "tck_bu_qu": "不屈",
+    "tck_bu_qu_info": "你濒死时判定，若不为黑桃，你将体力回复至1，若为红桃，将体力回复至2。",
+    "tck_pao_xiao": "咆哮",
+    "tck_pao_xiao_info": "你的杀无次数限制，每当你的杀被闪一次，你下一张伤害基数+1。",
+    "tck_zhen_han": "震撼",
+    "tck_zhen_han_info": "你与一人拼点，若你赢，你本回合黑手牌可当杀用，若你输，你本回合咆哮失效。",
+    "tck_shen_zhu": "神著",
+    "tck_shen_zhu_info": "你的杀结算后可选择一项：①摸1张牌，出杀+1，②摸3张牌，出杀-1。",
+    "tck_hu_yi": "虎义",
+    "tck_hu_yi_info": "出牌阶段限一次，你可选择一人与其拼点，若你赢，你出杀+1且杀目标可+1，若你输，你的这个回合不能出杀直至回合结束。",
+    "tck_lian_suo": "连锁",
+    "tck_lian_suo_info": "回合结束，你选择一项：①横置一人。②获得一横置人一张牌。③重置一横置人并对其造成1点伤害。",
+    "tck_heng_jiang": "横江",
+    "tck_heng_jiang_info": "出牌阶段限一次，你可以将1张牌当铁索连环用，当你横置时，你手牌上限+3。",
+    "tck_tian_ming": "天命",
+    "tck_tian_ming_info": "当你被杀时，你可以弃2张牌（至少为1），然后摸2张牌。",
+    "tck_mi_zhao": "密诏",
+    "tck_mi_zhao_info": "你可以将所有手牌交给一名角色，与另一名角色拼点，赢的视为对输的使用一张杀。",
+    "tck_bao_qi2": "豹骑",
+    "tck_bao_qi2_info": "摸牌阶段结束时，你可以摸5张牌，然后弃置5-X张牌，若你于此法未弃置牌，则你视为使用了一张无距离限制的杀。（X为你本局游戏装备区失去的牌数且最大为5）",
+    "tck_skill_kuang_fu": "狂斧",
+    "tck_skill_kuang_fu_info": "你使用杀造成伤害后选择：①获得其1张装备。②弃1张牌获得其1张牌。",
+    "tck_shang_jiang": "上将",
+    "tck_shang_jiang_info": "你使用杀可判定，若为红色，目标需弃一张牌才能闪，若为黑色，该杀无视防具。",
+    "tck_long_yin": "龙吟",
+    "tck_long_yin_info": "当有人使用杀时，你可以摸1弃1，令该杀不计入次数，若该杀为红色，则改为摸2张牌弃1。若为红桃，取消弃置。",
     "tck_ku_rou": "苦肉",
     "tck_ku_rou_info": "出牌阶段，你可以自减1点体力，然后摸2张牌，并且本回合出杀次数+1。红杀无距离限制，♥杀无法闪避。",
     "tck_fang_zhu": "放逐",
