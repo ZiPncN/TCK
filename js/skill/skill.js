@@ -4742,7 +4742,7 @@ export const skills = {
       limited: true,
       enable: "phaseUse",
       filterTarget(card, player, target) {
-        return player != target
+        return player != target && !target.hasSkill("tck_jin_gang_bu_huai")
       },
       filter(event, player) {
         if (player.storage.tck_cang_dao) return false
@@ -10242,9 +10242,254 @@ export const skills = {
         },
       }
     },
+    "tck_zai_e": {
+      trigger: {
+        target: "useCardToTargeted",
+        player: ["damageEnd", "loseHpEnd"]
+      },
+      filter(event, player) {
+        if (event.name == "useCardToTargeted") {
+          return get.type2(event.card) == "trick"
+        }
+        else if (event.name == "loseHp") {
+          let evt = event.getParent("damage")
+          if (Object.keys(evt).length == 0) evt = event.getParent(1)
+          return evt.source || evt.player
+        } else {
+          return event.source
+        }
+        return false
+      },
+      async content(event, trigger, player) {
+        let source
+        if (trigger.name == "useCardToTargeted") {
+          source = trigger.player
+        } else if (trigger.name == "loseHp") {
+          let evt = trigger.getParent("damage")
+          if (Object.keys(evt).length == 0) evt = trigger.getParent(1)
+          source = evt.source || evt.player
+        } else {
+          source = trigger.source
+        }
+        if (!source) return
+        const res = await player
+          .chooseButton([
+            '请选择一项',
+            [[
+              ["①", `扣对方1点体力`],
+              ["②", `摸对手2张牌`],
+            ], "textbutton"]
+          ], true)
+          .forResult();
+        if (res.bool) {
+          switch (res.links[0]) {
+            case '①':
+              await source.loseHp(1)
+              break;
+            case '②':
+              await player.gainPlayerCard(2, true, source)
+              break
+          }
+        }
+      },
+    },
+    "tck_luo_ka_ka_ka": {
+      unique: true,
+      skillAnimation: true,
+      limited: true,
+      trigger: {
+        player: "dying"
+      },
+      filter(event, player) {
+        if (player.storage.tck_luo_ka_ka_ka) return false
+        return true
+      },
+      async content(event, trigger, player) {
+        await player.awakenSkill("tck_luo_ka_ka_ka")
+        await player.recoverTo(player.maxHp)
+        player.storage.tck_luo_ka_ka_ka = true
+      },
+    },
+    "tck_jia_yi": {
+      group: ["tck_jia_yi_1", "tck_jia_yi_2"],
+      subSkill: {
+        "1": {
+          sub: true,
+          sourceSkill: "tck_jia_yi",
+          forced: true,
+          trigger: { player: "phaseDrawBegin2" },
+          filter(event, player) {
+            return !event.numFixed;
+          },
+          async content(event, trigger, player) {
+            trigger.num += 2
+          }
+        },
+        "2": {
+          sub: true,
+          sourceSkill: "tck_jia_yi",
+          forced: true,
+          trigger: {
+            source: "damageBegin"
+          },
+          filter(event, player) {
+            return event.card && get.name(event.card) == "sha"
+          },
+          async content(event, trigger, player) {
+            trigger.num++
+          }
+        },
+      },
+    },
+    "tck_yao_xie": {
+      enable: "phaseUse",
+      filter(event, player) {
+        return player.hasCards("h") && game.hasPlayer(p => player.canCompare(p))
+      },
+      filterTarget(card, player, target) {
+        return player.canCompare(target)
+      },
+      async content(event, trigger, player) {
+        const res = await player.chooseToCompare(event.target).forResult()
+        if (res.bool) {
+          const card = game.createCard({ name: "juedou", storage: { "tck_yao_xie": true } })
+          card.storage.tck_yao_xie = true
+          await player.useCard(card, event.target)
+        }
+      },
+      group: ["tck_yao_xie_juedou"],
+      subSkill: {
+        "juedou": {
+          charlotte: true,
+          forced: true,
+          trigger: {
+            source: "damageBegin"
+          },
+          popup: false,
+          filter(event, player) {
+            return event.card && event.card.storage?.tck_yao_xie
+          },
+          async content(event, trigger, player) {
+            trigger.num++
+          }
+        },
+      },
+    },
+    "tck_jin_gang_bu_huai": {},
+    "tck_bu_si2": {
+      trigger: {
+        player: "dying"
+      },
+      async content(event, trigger, player) {
+        const res = await player.judge(card => {
+          if (["heart", "spade"].includes(get.suit(card))) return 1
+          return -1
+        }).forResult()
+        if (get.suit(res) == "heart") {
+          await player.recoverTo(player.maxHp)
+        } else if (get.suit(res) == "spade") {
+          await player.loseMaxHp(1)
+          await player.recoverTo(player.maxHp)
+        }
+      }
+    },
+    "tck_dian_ju_e_mo": {
+      trigger: {
+        source: "damageBegin"
+      },
+      forced: true,
+      filter(event, player) {
+        return event.card && get.name(event.card) == 'sha' && !game.hasNature(event.card) && !event.player.hasSkill("tck_dian_ju_e_mo_deeffect")
+      },
+      async content(event, trigger, player) {
+        await trigger.player.addSkill("tck_dian_ju_e_mo_deeffect")
+      },
+      subSkill: {
+        "deeffect": {
+          sub: true,
+          sourceSkill: "tck_dian_ju_e_mo",
+          mark: true,
+          marktext: "流",
+          intro: {
+            name: "流血",
+            content: "每回合扣1点体力上限",
+          },
+          trigger: {
+            player: "phaseZhunbei"
+          },
+          forced: true,
+          async content(event, trigger, player) {
+            await player.loseMaxHp(1)
+          }
+        },
+      }
+    },
+    "tck_zai_sheng": {
+      trigger: {
+        player: "phaseZhunbei"
+      },
+      forced: true,
+      async content(event, trigger, player) {
+        await player.recover(1)
+        const res = await player.judge(card => {
+          if (get.suit(card) == "heart") return 1
+          return -1
+        }).forResult()
+        if (get.suit(res) == "heart") await player.gainMaxHp(1)
+      }
+    },
+    "tck_xiong_meng": {
+      trigger: {
+        source: "damageBegin"
+      },
+      forced: true,
+      async content(event, trigger, player) {
+        const res = await player.judge(card => {
+          if (get.suit(card) == "heart") return 1
+          return -1
+        }).forResult()
+        if (get.suit(res) == "heart") {
+          trigger.num += 1
+          await player.addSkill("tck_xiong_meng_loseHp")
+        }
+      },
+      subSkill: {
+        "loseHp": {
+          sub: true,
+          sourceSkill: "tck_xiong_meng",
+          trigger: {
+            source: "damageEnd"
+          },
+          forced: true,
+          async content(event, trigger, player) {
+            await trigger.player.loseMaxHp(1)
+            await player.removeSkill("tck_xiong_meng_loseHp")
+          },
+        },
+      },
+    },
 
   },
   translate: {
+    "tck_zai_sheng": "再生",
+    "tck_zai_sheng_info": "回合开始，你回复一点体力，回合开始你判定，若为♥，你加1点体力上限。",
+    "tck_xiong_meng": "凶猛",
+    "tck_xiong_meng_info": "你造成伤害可判定，若为♥，你额外造成一点伤害和额外扣其一点体力上限。",
+    "tck_bu_si2": "不死",
+    "tck_bu_si2_info": "濒死时使用，判定若为红桃则满血复活，若为黑桃减少1点上限复活至上限。",
+    "tck_dian_ju_e_mo": "电锯恶魔",
+    "tck_dian_ju_e_mo_deeffect": "流血",
+    "tck_dian_ju_e_mo_info": "普杀攻击到敌人，对敌人造成流血效果，每回合扣对手1点体力上限。",
+    "tck_jia_yi": "加衣",
+    "tck_jia_yi_info": "多摸两张，杀伤害+1。",
+    "tck_yao_xie": "要挟",
+    "tck_yao_xie_info": "拼点赢出一张决斗，伤害+1。",
+    "tck_jin_gang_bu_huai": "金钢不坏",
+    "tck_jin_gang_bu_huai_info": "无视枪的技能伤害。",
+    "tck_zai_e": "灾厄",
+    "tck_zai_e_info": "受到一切负面效果（包括受伤流血锦囊）则可以选择1项：<br/>①扣对方1点体力。<br/>②摸对手2张牌。",
+    "tck_luo_ka_ka_ka": "洛卡卡卡",
+    "tck_luo_ka_ka_ka_info": "[限定技]濒死用，丢弃所有手牌复活。",
     "tck_san_chen": "三陈",
     "tck_san_chen_info": "出牌阶段限3次，你令一个人摸1弃1，若你3次指定目标为同一人，则你可摸3弃3。",
     "tck_mie_wu": "灭吴",

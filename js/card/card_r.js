@@ -183,12 +183,11 @@ export const r_cards = {
     },
     "tck_r_ji_bing_jian_skill_2": {
       equipSkill: true,
-      trigger: { source: "damageBegin2" },
+      trigger: { source: "damageBegin1" },
       logTarget: "player",
       async content(event, trigger, player) {
         const target = trigger.player
-        const cardNum = await target.countCards("h") > 0
-        if (cardNum > 0) {
+        if (target.hasCards("h")) {
           await player.discardPlayerCard("h", target, true)
         } else {
           trigger.num++

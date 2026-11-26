@@ -899,7 +899,7 @@ export default function () {
             author: "TCK",
             diskURL: "",
             forumURL: "",
-            version: "1.5.8",
+            version: "1.5.9",
         },
         files: {},
         connect: true
