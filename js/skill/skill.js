@@ -6446,10 +6446,12 @@ export const skills = {
           switch (result.links[0]) {
             case "①":
               const res1 = await player.chooseTarget("请选择回复一点体力的目标", true).forResult()
+              await player.line(res1.targets[0])
               await res1.targets[0].recover(1)
               break
             case "②":
               const res2 = await player.chooseTarget("请选择流失一点体力并弃1张牌的目标", true).forResult()
+              await player.line(res2.targets[0])
               await res2.targets[0].loseHp(1)
               await res2.targets[0].chooseToDiscard("he", 1, true)
               break
@@ -6457,8 +6459,10 @@ export const skills = {
               const res3 = await player.chooseToDiscard(2, true, "he").forResult()
               if (res3.bool) {
                 const res31 = await player.chooseTarget("请选择回复一点体力的目标", true).forResult()
+                await player.line(res31.targets[0])
                 await res31.targets[0].recover(1)
                 const res32 = await player.chooseTarget("请选择流失一点体力并弃1张牌的目标", true).forResult()
+                await player.line(res32.targets[0])
                 await res32.targets[0].loseHp(1)
                 await res32.targets[0].chooseToDiscard("he", 1, true)
               }

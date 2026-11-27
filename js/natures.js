@@ -3,7 +3,8 @@ export const noNatures = ['tck_kan', 'tck_zhan', 'tck_she', 'tck_fei_dao', 'stab
 // 桃类基本牌
 export const taoList = ['tao', 'tck_ju', 'tck_li', 'tck_xiang_jiao', 'tck_card_su', 'tck_card_du_tao']
 const simShaNatures = ['tck_light', 'tck_kan', 'tck_zhan', 'tck_she', 'tck_she_fire', 'tck_she_thunder', 'tck_fei_dao', 'tck_water',
-  'tck_lxy_niu', 'tck_lxy_gou', 'tck_lxy_9',]
+  'tck_lxy_niu', 'tck_lxy_gou',
+  'tck_lxy_1', 'tck_lxy_2', 'tck_lxy_3', 'tck_lxy_4', 'tck_lxy_5', 'tck_lxy_6', 'tck_lxy_7', 'tck_lxy_8', 'tck_lxy_9', 'tck_lxy_10',]
 const natureConfig = {
   shaNatures: [
     // 光杀
@@ -120,6 +121,78 @@ const natureConfig = {
       }
     ],
 
+    // 流星雨杀壹
+    [
+      'tck_lxy_1',
+      '流星雨·壹',
+      {
+        linked: true,
+        background: "extension/TCK/imgs/cards/tck_lxy_1_sha.png",
+      }
+    ],
+    // 流星雨杀贰
+    [
+      'tck_lxy_2',
+      '流星雨·贰',
+      {
+        linked: true,
+        background: "extension/TCK/imgs/cards/tck_lxy_2_sha.png",
+      }
+    ],
+    // 流星雨杀叁
+    [
+      'tck_lxy_3',
+      '流星雨·叁',
+      {
+        linked: true,
+        background: "extension/TCK/imgs/cards/tck_lxy_3_sha.png",
+      }
+    ],
+    // 流星雨杀肆
+    [
+      'tck_lxy_4',
+      '流星雨·肆',
+      {
+        linked: true,
+        background: "extension/TCK/imgs/cards/tck_lxy_4_sha.png",
+      }
+    ],
+    // 流星雨杀伍
+    [
+      'tck_lxy_5',
+      '流星雨·伍',
+      {
+        linked: true,
+        background: "extension/TCK/imgs/cards/tck_lxy_5_sha.png",
+      }
+    ],
+    // 流星雨杀陆
+    [
+      'tck_lxy_6',
+      '流星雨·陆',
+      {
+        linked: true,
+        background: "extension/TCK/imgs/cards/tck_lxy_6_sha.png",
+      }
+    ],
+    // 流星雨杀柒
+    [
+      'tck_lxy_7',
+      '流星雨·柒',
+      {
+        linked: true,
+        background: "extension/TCK/imgs/cards/tck_lxy_7_sha.png",
+      }
+    ],
+    // 流星雨杀捌
+    [
+      'tck_lxy_8',
+      '流星雨·捌',
+      {
+        linked: true,
+        background: "extension/TCK/imgs/cards/tck_lxy_8_sha.png",
+      }
+    ],
     // 流星雨杀玖
     [
       'tck_lxy_9',//添加的属性id
@@ -349,6 +422,272 @@ const natureConfig = {
       async content(event, trigger, player) {
         await player.addSkill("gzbuqu")
       }
+    }
+    lib.skill['_tck_lxy_1_effect'] = {
+      ruleSkill: true,
+      forced: true,
+      firstDo: true,
+      trigger: { player: "useCardToPlayered" },
+      filter(event, player) {
+        return get.nature(event.card) == 'tck_lxy_1'
+      },
+      async content(event, trigger, player) {
+        const res = await trigger.target.chooseToDiscard(1, "h", "需弃一张锦才可以闪", card => get.type2(card) == 'trick').forResult()
+        if (!res.bool) {
+          trigger.getParent()?.directHit.add(trigger.target)
+        }
+      }
+    }
+    lib.skill['_tck_lxy_2_effect'] = {
+      ruleSkill: true,
+      forced: true,
+      lastDo: true,
+      trigger: { source: 'damageBefore' },
+      filter(event, player) {
+        return event.hasNature('tck_lxy_2')
+      },
+      async content(event, trigger, player) {
+        const target = trigger.player
+        if (!target.hasSkill('tck_lxy_2_deeffect')) {
+          await target.addSkill('tck_lxy_2_deeffect')
+        }
+      }
+    }
+    lib.skill['tck_lxy_2_deeffect'] = {
+      ruleSkill: true,
+      mark: true,
+      marktext: '贰',
+      intro: {
+        name: '流星雨·贰',
+        content: '回合开始时扣一点体力'
+      },
+      trigger: {
+        player: "phaseZhunbei"
+      },
+      firstDo: true,
+      forced: true,
+      async content(event, trigger, player) {
+        await player.loseHp(1)
+        await player.removeSkill("tck_lxy_2_deeffect")
+      }
+    }
+    lib.skill['_tck_lxy_3_effect'] = {
+      ruleSkill: true,
+      forced: true,
+      lastDo: true,
+      trigger: { source: 'damageBefore' },
+      filter(event, player) {
+        return event.hasNature('tck_lxy_3')
+      },
+      async content(event, trigger, player) {
+        const target = trigger.player
+        const taos = target.getCards("h", card => taoList.includes(get.name(card)))
+        if (taos.length > 0) {
+          await target.discard(player, taos.randomGet())
+        } else {
+          await player.discardPlayerCard("he", 1, true, target)
+        }
+      }
+    }
+    lib.skill['_tck_lxy_4_effect'] = {
+      ruleSkill: true,
+      forced: true,
+      lastDo: true,
+      trigger: { source: 'damageBefore' },
+      filter(event, player) {
+        return event.hasNature('tck_lxy_4')
+      },
+      async content(event, trigger, player) {
+        const target = trigger.player
+        if (!target.hasSkill('tck_lxy_4_deeffect')) {
+          await target.addSkill("tck_lxy_4_deeffect")
+        }
+      }
+    }
+    lib.skill['tck_lxy_4_deeffect'] = {
+      ruleSkill: true,
+      init: function (player, skill) {
+        player.addSkillBlocker(skill)
+        player.addTip(skill, "限定技锁定")
+      },
+      onremove: function (player, skill) {
+        player.removeSkillBlocker(skill)
+        player.removeTip(skill)
+      },
+      charlotte: true,
+      skillBlocker: function (skill, player) {
+        return lib.skill[skill].limited
+      },
+      mark: true,
+      marktext: "肆",
+      intro: {
+        name: '流星雨·肆',
+        content: function (storage, player, skill) {
+          var list = player.getSkills(null, false, false).filter(function (i) {
+            return lib.skill.tck_lxy_4_deeffect.skillBlocker(i, player)
+          })
+          if (list.length) {
+            return "锁定技能：" + get.translation(list)
+          }
+          return "无锁定技能"
+        }
+      }
+    }
+    lib.skill['_tck_lxy_5_effect'] = {
+      ruleSkill: true,
+      forced: true,
+      lastDo: true,
+      trigger: { source: 'damageBefore' },
+      filter(event, player) {
+        return event.hasNature('tck_lxy_5')
+      },
+      async content(event, trigger, player) {
+        const target = trigger.player
+        if (!target.hasSkill('tck_lxy_5_debuff')) {
+          await target.addSkill("tck_lxy_5_debuff")
+        }
+      }
+    }
+    lib.skill['tck_lxy_5_debuff'] = {
+      ruleSkill: true,
+      init: function (player, skill) {
+        player.addSkillBlocker(skill)
+        player.addTip(skill, "主动技能失效")
+      },
+      onremove: function (player, skill) {
+        player.removeSkillBlocker(skill)
+        player.removeTip(skill)
+      },
+      charlotte: true,
+      skillBlocker: function (skill, player) {
+        const raw = lib.skill[skill]?.enable;
+        const enableList = Array.isArray(raw) ? raw.slice() : raw == null ? [] : [raw];
+        return enableList.includes("phaseUse")
+      },
+      mark: true,
+      marktext: "伍",
+      intro: {
+        name: '流星雨·伍',
+        content: function (storage, player, skill) {
+          var list = player.getSkills(null, false, false).filter(function (i) {
+            return lib.skill.tck_lxy_5_debuff.skillBlocker(i, player)
+          })
+          if (list.length) {
+            return "失效技能：" + get.translation(list)
+          }
+          return "无失效技能"
+        }
+      }
+    }
+    lib.skill['_tck_lxy_6_effect'] = {
+      ruleSkill: true,
+      forced: true,
+      lastDo: true,
+      trigger: { source: 'damageBefore' },
+      filter(event, player) {
+        return event.hasNature('tck_lxy_6')
+      },
+      async content(event, trigger, player) {
+        const target = trigger.player
+        if (!target.hasSkill('tck_lxy_6_deeffect')) {
+          await target.addSkill("tck_lxy_6_deeffect")
+        }
+      }
+    }
+    lib.skill['tck_lxy_6_deeffect'] = {
+      ruleSkill: true,
+      init: function (player, skill) {
+        player.addSkillBlocker(skill)
+        player.addTip(skill, "锁定技锁定")
+      },
+      onremove: function (player, skill) {
+        player.removeSkillBlocker(skill)
+        player.removeTip(skill)
+      },
+      charlotte: true,
+      skillBlocker: function (skill, player) {
+        return (lib.skill[skill].charlotte || lib.skill[skill].locked) && !lib.skill[skill].ruleSkill
+      },
+      mark: true,
+      marktext: "陆",
+      intro: {
+        name: '流星雨·陆',
+        content: function (storage, player, skill) {
+          var list = player.getSkills(null, false, false).filter(function (i) {
+            return lib.skill.tck_lxy_6_deeffect.skillBlocker(i, player)
+          })
+          if (list.length) {
+            return "锁定技能：" + get.translation(list)
+          }
+          return "无锁定技能"
+        }
+      }
+    }
+    lib.skill['_tck_lxy_7_effect'] = {
+      ruleSkill: true,
+      forced: true,
+      lastDo: true,
+      trigger: { source: 'damageBefore' },
+      filter(event, player) {
+        return event.hasNature('tck_lxy_7')
+      },
+      async content(event, trigger, player) {
+        const target = trigger.player
+        if (!target.hasSkill('tck_lxy_7_deeffect')) {
+          await target.addSkill("tck_lxy_7_deeffect")
+        }
+      }
+    }
+    lib.skill['tck_lxy_7_deeffect'] = {
+      ruleSkill: true,
+      mark: true,
+      marktext: "柒",
+      forced: true,
+      intro: {
+        name: "流星雨·柒",
+        content: "只能在濒死时回血",
+      },
+      trigger: {
+        player: "recoverBegin"
+      },
+      filter(event, player) {
+        return !player.isDying()
+      },
+      async content(event, trigger, player) {
+        trigger.cancel()
+      },
+    }
+    lib.skill['_tck_lxy_8_effect'] = {
+      ruleSkill: true,
+      forced: true,
+      lastDo: true,
+      trigger: { source: 'damageBefore' },
+      filter(event, player) {
+        return event.hasNature('tck_lxy_8')
+      },
+      async content(event, trigger, player) {
+        const target = trigger.player
+        if (!target.hasSkill('tck_lxy_8_deeffect')) {
+          await target.addSkill("tck_lxy_8_deeffect")
+        }
+      }
+    }
+    lib.skill['tck_lxy_8_deeffect'] = {
+      ruleSkill: true,
+      mark: true,
+      marktext: "捌",
+      forced: true,
+      intro: {
+        name: "流星雨·捌",
+        content: "不可出杀",
+      },
+      mod: {
+        cardEnabled2(card) {
+          if (get.name(card) == "sha") {
+            return false;
+          }
+        }
+      },
     }
     lib.skill['_tck_lxy_9_effect'] = {
       ruleSkill: true,
@@ -634,6 +973,56 @@ const natureConfig = {
     lib.translate['tck_lxy_gou_sha_info'] = lib.translate['sha_nature_tck_lxy_gou_info']
     lib.translate['tck_lxy_gou_sha2'] = '流星雨杀·狗'
 
+    lib.translate['_tck_lxy_1_effect'] = '流星雨·壹'
+    lib.translate['_tck_lxy_1_effect_info'] = '需弃一张锦才可以闪'
+    lib.translate['sha_nature_tck_lxy_1_info'] = '出牌阶段，对你攻击范围内的一名角色使用。其须使用一张【闪】，否则你对其造成1点流星雨·壹属性伤害，需弃一张锦才可以闪。'
+    lib.translate['tck_lxy_1_sha'] = '流星雨杀·壹'
+    lib.translate['tck_lxy_1_sha_info'] = lib.translate['sha_nature_tck_lxy_1_info']
+    lib.translate['tck_lxy_1_sha2'] = '流星雨杀·壹'
+    lib.translate['_tck_lxy_2_effect'] = '流星雨·贰'
+    lib.translate['_tck_lxy_2_effect_info'] = '命中扣一滴血后又因重伤再扣一点体力（回合开始时）'
+    lib.translate['sha_nature_tck_lxy_2_info'] = '出牌阶段，对你攻击范围内的一名角色使用。其须使用一张【闪】，否则你对其造成1点流星雨·贰属性伤害，命中扣一滴血后又因重伤再扣一点体力（回合开始时）。'
+    lib.translate['tck_lxy_2_sha'] = '流星雨杀·贰'
+    lib.translate['tck_lxy_2_sha_info'] = lib.translate['sha_nature_tck_lxy_2_info']
+    lib.translate['tck_lxy_2_sha2'] = '流星雨杀·贰'
+    lib.translate['tck_lxy_2_deeffect'] = '流星雨·贰'
+    lib.translate['_tck_lxy_3_effect'] = '流星雨·叁'
+    lib.translate['_tck_lxy_3_effect_info'] = '命中弃置对手一张桃，没桃则为弃一张牌'
+    lib.translate['sha_nature_tck_lxy_3_info'] = '出牌阶段，对你攻击范围内的一名角色使用。其须使用一张【闪】，否则你对其造成1点流星雨·叁属性伤害，命中弃置对手一张桃，没桃则为弃一张牌。'
+    lib.translate['tck_lxy_3_sha'] = '流星雨杀·叁'
+    lib.translate['tck_lxy_3_sha_info'] = lib.translate['sha_nature_tck_lxy_3_info']
+    lib.translate['tck_lxy_3_sha2'] = '流星雨杀·叁'
+    lib.translate['_tck_lxy_4_effect'] = '流星雨·肆'
+    lib.translate['_tck_lxy_4_effect_info'] = '命中锁定角色限定技'
+    lib.translate['sha_nature_tck_lxy_4_info'] = '出牌阶段，对你攻击范围内的一名角色使用。其须使用一张【闪】，否则你对其造成1点流星雨·肆属性伤害，命中锁定角色限定技。'
+    lib.translate['tck_lxy_4_sha'] = '流星雨杀·肆'
+    lib.translate['tck_lxy_4_sha_info'] = lib.translate['sha_nature_tck_lxy_4_info']
+    lib.translate['tck_lxy_4_sha2'] = '流星雨杀·肆'
+    lib.translate['_tck_lxy_5_effect'] = '流星雨·伍'
+    lib.translate['_tck_lxy_5_effect_info'] = '命中得负面流星效果主动技能失效'
+    lib.translate['sha_nature_tck_lxy_5_info'] = '出牌阶段，对你攻击范围内的一名角色使用。其须使用一张【闪】，否则你对其造成1点流星雨·伍属性伤害，命中得负面流星效果主动技能失效。'
+    lib.translate['tck_lxy_5_sha'] = '流星雨杀·伍'
+    lib.translate['tck_lxy_5_sha_info'] = lib.translate['sha_nature_tck_lxy_5_info']
+    lib.translate['tck_lxy_5_sha2'] = '流星雨杀·伍'
+    lib.translate['_tck_lxy_6_effect'] = '流星雨·陆'
+    lib.translate['_tck_lxy_6_effect_info'] = '命中锁定锁止锁定技'
+    lib.translate['sha_nature_tck_lxy_6_info'] = '出牌阶段，对你攻击范围内的一名角色使用。其须使用一张【闪】，否则你对其造成1点流星雨·陆属性伤害，命中锁定锁止锁定技。'
+    lib.translate['tck_lxy_6_sha'] = '流星雨杀·陆'
+    lib.translate['tck_lxy_6_sha_info'] = lib.translate['sha_nature_tck_lxy_6_info']
+    lib.translate['tck_lxy_6_sha2'] = '流星雨杀·陆'
+    lib.translate['_tck_lxy_7_effect'] = '流星雨·柒'
+    lib.translate['_tck_lxy_7_effect_info'] = '命中只能在濒死时回血'
+    lib.translate['sha_nature_tck_lxy_7_info'] = '出牌阶段，对你攻击范围内的一名角色使用。其须使用一张【闪】，否则你对其造成1点流星雨·柒属性伤害，命中只能在濒死时回血。'
+    lib.translate['tck_lxy_7_sha'] = '流星雨杀·柒'
+    lib.translate['tck_lxy_7_sha_info'] = lib.translate['sha_nature_tck_lxy_7_info']
+    lib.translate['tck_lxy_7_sha2'] = '流星雨杀·柒'
+    lib.translate['tck_lxy_7_deeffect'] = '流星雨·柒'
+    lib.translate['_tck_lxy_8_effect'] = '流星雨·捌'
+    lib.translate['_tck_lxy_8_effect_info'] = '命中后不可出杀'
+    lib.translate['sha_nature_tck_lxy_8_info'] = '出牌阶段，对你攻击范围内的一名角色使用。其须使用一张【闪】，否则你对其造成1点流星雨·捌属性伤害，命中后不可出杀。'
+    lib.translate['tck_lxy_8_sha'] = '流星雨杀·捌'
+    lib.translate['tck_lxy_8_sha_info'] = lib.translate['sha_nature_tck_lxy_8_info']
+    lib.translate['tck_lxy_8_sha2'] = '流星雨杀·捌'
     lib.translate['_tck_lxy_9_effect'] = '流星雨·玖'
     lib.translate['_tck_lxy_9_effect_info'] = '命中后武将横置'
     lib.translate['sha_nature_tck_lxy_9_info'] = '出牌阶段，对你攻击范围内的一名角色使用。其须使用一张【闪】，否则你对其造成1点流星雨·玖属性伤害，命中后武将横置。'
