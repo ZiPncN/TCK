@@ -3,11 +3,27 @@ export const globalSkills = [
   "tck_zhi_jie_sheng_li_effect",
   "tck_she_skill",
   "tck_fei_dao_skill",
-  "tck_lxy_niu_skill",
 ]
 
 const initGlobalSkills = () => {
   //============================================全局技能============================================
+  lib.skill._tck_zou_wei_shang_ji_effect = {
+    ruleSkill: true,
+    cardSkill: true,
+    forced: true,
+    popup: false,
+    trigger: {
+      global: "roundStart"
+    },
+    async content(event, trigger, player) {
+      const players = game.players.filter(p => !!p.storage.tck_zou_wei_shang_ji)
+      for (let p of players) {
+        const hp = p.storage.tck_zou_wei_shang_ji
+        await p.restEnd({ hp: hp })
+        delete p.storage.tck_zou_wei_shang_ji
+      }
+    }
+  }
   /* // 添加语音
   "tck_send_skill_voice": {
     ruleSkill: true,

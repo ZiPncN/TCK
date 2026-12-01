@@ -24,6 +24,11 @@ export const cards = {
         return target == player
       },
       async content(event, trigger, player) {
+        if (lib.config.extension_TCK_xinsanguo_effect) {
+          event.target.$fullscreenpop('自刎归天', 'water');
+          game.playTCKAudio("tck_ziwen:mp3")
+          game.delay(3)
+        }
         await event.target.die()
       },
       image: "ext:TCK/imgs/cards/tck_tou_xiang.png",
@@ -1424,7 +1429,6 @@ export const cards = {
       enable: true,
       selectTarget: -1,
       toSelf: true,
-      global: "tck_zou_wei_shang_ji_effect",
       filterTarget(card, player, target) {
         return target == player
       },
@@ -2052,7 +2056,6 @@ export const cards = {
       type: "equip",
       subtype: "equip5",
       skills: ["tck_card_fei_ji_skill"],
-      global: "tck_zou_wei_shang_ji_effect"
     },
     "tck_lan_se_xiu_gai_qi": {
       image: "ext:TCK/imgs/cards/tck_lan_se_xiu_gai_qi.png",
@@ -3376,22 +3379,6 @@ export const cards = {
       async onremove(player, type) {
         await player.gainMaxHp(player.countMark("tck_xin_guan_debuff"))
         await player.clearMark("tck_xin_guan_debuff")
-      }
-    },
-    "tck_zou_wei_shang_ji_effect": {
-      cardSkill: true,
-      forced: true,
-      popup: false,
-      trigger: {
-        global: "roundStart"
-      },
-      async content(event, trigger, player) {
-        const players = game.players.filter(p => !!p.storage.tck_zou_wei_shang_ji)
-        for (let p of players) {
-          const hp = p.storage.tck_zou_wei_shang_ji
-          await p.restEnd({ hp: hp })
-          delete p.storage.tck_zou_wei_shang_ji
-        }
       }
     },
     "tck_cheng_shi_hei_ye_tckland_skill_1": {

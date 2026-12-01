@@ -534,6 +534,27 @@ export default function () {
                 }, name, ext);
             }
             /**
+             * 播放音频
+             * @param {string} fn - 音频文件名
+             * @param {string} dir - 目录
+             * @param {string} sex - 性别
+             */
+            game.playTCKAudio = function (fn, dir, sex) {
+                if (typeof fn == "string") {
+                    const audio = fn.split(":");
+                    if (fn.startsWith("bgm:")) game.playAudio("..", "extension", "TCK", "audio/bgm", `${audio[1]}.${audio[2] || "mp3"}`);
+                    if (dir && sex)
+                        game.playAudio(dir, sex, fn);
+                    else if (dir)
+                        game.playAudio(dir, fn);
+                    else
+                        game.playAudio("..", "extension", "TCK", "audio/effect", `${audio[0]}.${audio[1] || "mp3"}`);
+                }
+                game.broadcast(function (fn, dir, sex) {
+                    game.playTCKAudio(fn, dir, sex);
+                }, fn, dir, sex)
+            }
+            /**
              * 弹出动画
              * @param {*} src 
              * @param {*} time 
@@ -847,6 +868,11 @@ export default function () {
                 init: false,
                 intro: "开启后，击杀、回复、造成高伤害将播放语音播报",
             },
+            xinsanguo_effect: {
+                name: `<font>新三国彩蛋`,
+                init: false,
+                intro: "开启后，部分事件将播放新三国彩蛋",
+            },
             show_seat: {
                 name: `<font>座次显示`,
                 init: false,
@@ -899,7 +925,7 @@ export default function () {
             author: "TCK",
             diskURL: "",
             forumURL: "",
-            version: "1.6.0",
+            version: EXTENSION_VERSION,
         },
         files: {},
         connect: true

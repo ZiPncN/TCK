@@ -3202,15 +3202,15 @@ export const skills = {
             filterCard: true,
             popname: true,
             viewAs: { name: links[0][2], nature: links[0][3] },
-            onuse() {
-              player.storage.tck_yin_ka--
-              if (player.storage.tck_yin_ka < 0) player.storage.tck_yin_ka = 0
-              player.updateMark("tck_yin_ka")
+            onuse(result, player2) {
+              player2.storage.tck_yin_ka--
+              if (player2.storage.tck_yin_ka < 0) player2.storage.tck_yin_ka = 0
+              player2.updateMark("tck_yin_ka")
             },
-            onrespond() {
-              player.storage.tck_yin_ka--
-              if (player.storage.tck_yin_ka < 0) player.storage.tck_yin_ka = 0
-              player.updateMark("tck_yin_ka")
+            onrespond(event, player2) {
+              player2.storage.tck_yin_ka--
+              if (player2.storage.tck_yin_ka < 0) player2.storage.tck_yin_ka = 0
+              player2.updateMark("tck_yin_ka")
             }
           }
         },
@@ -7225,7 +7225,7 @@ export const skills = {
       forced: true,
       charlotte: true,
       async content(event, trigger, player) {
-        await player.reinitCharacter("tck_mo_sunquan", "sunquan")
+        await player.reinitCharacter(player.name, "sunquan")
       },
     },
     "tck_qian_da": {
@@ -7860,7 +7860,7 @@ export const skills = {
       async content(event, trigger, player) {
         await player.awakenSkill("tck_bian_xing")
         await trigger.cancel()
-        await player.reinitCharacter("tck_falali", "tck_qingtianzhu")
+        await player.reinitCharacter(player.name, "tck_qingtianzhu")
         player.maxHp = get.character("tck_qingtianzhu").maxHp
         await player.update()
         await player.recoverTo(player.maxHp)
