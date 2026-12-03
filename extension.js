@@ -36,11 +36,6 @@ export default function () {
                 init: false,
                 intro: "开启后，部分事件将播放新三国彩蛋（重启生效）",
             },
-            HD_tckLand: {
-                name: `<font>场地展示优化`,
-                init: false,
-                intro: "开启后，场地展示将得到优化（重启生效）",
-            },
             show_seat: {
                 name: `<font>座次显示`,
                 init: false,

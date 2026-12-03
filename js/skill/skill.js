@@ -2133,6 +2133,7 @@ export const skills = {
           return
         }
         player.storage.tck_wu_zhu = zhus
+        await player.updateMark("tck_wu_zhu")
         if (player.storage.tck_wu_zhu.length == others.length && player.storage.tck_wu_zhu.length >= oldZhus.length) {
           await player.$skill(get.translation(event.name))
           await player.loseMaxHp(2)
