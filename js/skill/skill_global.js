@@ -7,6 +7,27 @@ export const globalSkills = [
 
 const initGlobalSkills = () => {
   //============================================全局技能============================================
+  lib.skill._tck_jiu_effect = {
+    ruleSkill: true,
+    forced: true,
+    popup: false,
+    firstDo: true,
+    trigger: {
+      player: "useCard"
+    },
+    filter(event, player) {
+      return lib.config.extension_TCK_xinsanguo_effect && event.card && get.name(event.card) == 'jiu'
+    },
+    async content(event, trigger, player) {
+      const no = Math.floor(Math.random() * 2) + 1
+      if (no == 1) {
+        await player.chat('来，换大盏！')
+      } else if (no == 2) {
+        await player.chat('当浮一大白')
+      }
+      game.playTCKAudio(`tck_usejiu${no}:mp3`)
+    }
+  }
   lib.skill._tck_zou_wei_shang_ji_effect = {
     ruleSkill: true,
     cardSkill: true,
@@ -24,51 +45,6 @@ const initGlobalSkills = () => {
       }
     }
   }
-  /* // 添加语音
-  "tck_send_skill_voice": {
-    ruleSkill: true,
-    charlotte: true,
-    forced: true,
-    locked: true,
-    direct: true,
-    silent: true,
-    frequent: true,
-    firstDo: true,
-    popup: false,
-    enable: "phaseUse",
-    filter(event, player) {
-      const skills = player.getSkills(false, false)
-      if (skills.length == 0) return false
-      let allVoiceList = []
-      // 构建所有的技能：台词
-      skills.forEach(skill => {
-        const voiceMap = get.Audio.skill({ skill, player: player.name }).audioList
-        allVoiceList.push(...voiceMap)
-      })
-      if (allVoiceList.length == 0) return false
-      return true
-    },
-    async content(event, trigger, player) {
-      const skills = player.getSkills(false, false)
-      let allVoiceList = []
-      // 构建所有的技能：台词
-      skills.forEach(skill => {
-        const voiceMap = get.Audio.skill({ skill, player: player.name }).audioList
-        allVoiceList.push(...voiceMap)
-      })
-      if (allVoiceList.length == 0) return
-      let options = allVoiceList.map(voice => voice.text)
-      let result = await player.chooseButton(['选择一个语音播放', [options, "textbutton"]]).forResult()
-      if (result.bool) {
-        const skill = allVoiceList.find(voice => voice.text == result.links[0])
-        if (skill.text) {
-          await player.chat(skill.text)
-          game.broadcastAll(file => game.playAudio(file), skill.file)
-        }
-      }
-      player.markSkill(event.name)
-    }
-  }, */
   // 交换控制权（随从由玩家自己操作）
   lib.skill._tck_swap_control = {
     ruleSkill: true,    // 会自动注册为全局技能

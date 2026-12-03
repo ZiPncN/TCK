@@ -3687,8 +3687,10 @@ export const cards = {
           player.countCards("hes", card => get.name(card) == 'tck_card_li_equip') > 0
       },
       async content(event, trigger, player) {
-        const songNo = Math.floor(Math.random() * 3) + 1
-        game.switchTCKBgm(`tck_guanyu_song${songNo}:mp3`, "TCK");
+        if (lib.config.extension_TCK_xinsanguo_effect) {
+          const songNo = Math.floor(Math.random() * 3) + 1
+          game.switchTCKBgm(`tck_guanyu_song${songNo}:mp3`, "TCK");
+        }
         await game.delay(3)
         await player.chat('直')
         await game.delay(1)

@@ -1,6 +1,6 @@
 {
-  "version": "1.6.1",
-  "update": "新增流星雨生肖系列杀（第一部分）\n新增新三国彩蛋",
+  "version": "1.6.2",
+  "update": "新增新三国彩蛋",
   "files": {
     "audio/bgm/TCK.mp3": "b4ced822920898838101ec36e624c56e1b980b62",
     "audio/bgm/tck_guanyu_song1.mp3": "9ea218462ea505146d93f9217ec01a6f33bb988d",
@@ -17,10 +17,13 @@
     "audio/effect/tck_jisha6.mp3": "12e75fea7fded8100d0a78143c7dffb8b4445afe",
     "audio/effect/tck_jisha7.mp3": "84d6ab660c5cc0147cb5967d1b0b73a309cd4ed9",
     "audio/effect/tck_miaoshou.mp3": "736af91edbb09b61d5dc9d3a27015605c901c1dc",
+    "audio/effect/tck_threeKingdoms_0.mp3": "e751d0b95e7be16f2906930c55ef77f1b4ec96cc",
+    "audio/effect/tck_usejiu1.mp3": "7d5a4a68f0e2b6d56b669e12751ae9de2cd60732",
+    "audio/effect/tck_usejiu2.mp3": "d33bd328391d96a9939ff74d2d3a6ef29f5b40a5",
     "audio/effect/tck_wanjun.mp3": "ff21cb824a7b04ac3eb04b456f1c36f395f497ce",
     "audio/effect/tck_yishu.mp3": "cdc8110b16c958ae9a507318472720fda9082434",
     "audio/effect/tck_ziwen.mp3": "55df9fa5bf8a20c9ed4c2e670ebad3c33b246ef1",
-    "extension.js": "f007eebc0fbd557ca10e8b0bff9d011efa17814c",
+    "extension.js": "e6a073ee7cbe5379e5638670f50768fb4c368401",
     "genManifest.mjs": "af83909eb17e2fd95b8a226e3a0ab5ce86313473",
     "imgs/cards/tck_bai_fen_bai_ming_zhong_de_lebu.png": "dd35d05cbb8e3686ea526fc1dca85a8c3c38b847",
     "imgs/cards/tck_bai_niao_chao_feng_qiang.png": "b206637eff21acf17bfe3e38004958e65a8976f5",
@@ -397,8 +400,8 @@
     "imgs/charactors/tck_zlm.jpg": "85d020665a380c20ce91ed0572ee9379bb49bb1a",
     "imgs/charactors/tck_zpy.jpg": "df5602bf318659f0374baf992593d7c2000c96f8",
     "imgs/groups/tck_group_Z.jpg": "4d899d625043c97fb6c85f55907610eac33a7625",
-    "info.json": "9495e9aef34eb8e8ed20e6d4232a915e8c253983",
-    "js/card/card.js": "7543ec1c0a08be2a95695ec9b23747a289f0fb1f",
+    "info.json": "7d6ca2229c8666b7afe68d44dc0bf94a0eec084b",
+    "js/card/card.js": "7b4d85870f08a08faa16f0f3e5799f32ec146a56",
     "js/card/card_character.js": "b1069c8b2892bb73ccc135d89f69f200aacd3944",
     "js/card/card_du.js": "468ef9e611c05a6ec91f5ec29984952d3e096528",
     "js/card/card_ex.js": "b8babc9f21c4194e5c3183ff372966b47ae41d81",
@@ -410,9 +413,11 @@
     "js/character/character_mnzj.js": "533001d2664ce4b98b79823ceddffc9249ab15eb",
     "js/character/character_r.js": "095e84e0701ba994ccd72163c99fbf919b0c42b4",
     "js/groups.js": "c057d9bc82178c1256df6474ba26457385d1b121",
-    "js/natures.js": "9575f87cf659a7455d9c74d7f5b4f1857e21e8f6",
+    "js/init.js": "2fb00493048681877ce8ffeda7d5cd28a8745423",
+    "js/natures.js": "eb2c74c48ac6d8152011cc345780f607604ce5aa",
+    "js/reinit.js": "f3952d09dd00318a754e7c2e8248b718b35bb805",
     "js/skill/skill.js": "9acfce7cb7d5c39c51a6846cc73b9648d0a58344",
-    "js/skill/skill_global.js": "652209773aa4a88eba23355ed33108e4956313f8",
+    "js/skill/skill_global.js": "dd6970a7ae92947da8fcc1f178437a4609b4a3ba",
     "js/skill/skill_guaiqi.js": "fa6dec68fdd35d68386842c45c4057de3d10cd4c",
     "js/skill/skill_mnzj.js": "3f85a9a1d841c90efdd1220da65d08d96c346124",
     "js/skill/skill_r.js": "6f8831089c2269936a7c3dd280dd752b574b4b79",
@@ -420,7 +425,7 @@
     "LICENSE": "7713a1753ce88f2c7e6b054ecc8e4c786df76300",
     "prefix.md": "c5b79a73790243f9637089484c059da5ce230a53",
     "README.md": "fddfcfe5e42c0ee692454a4f65d8cafdc7a01e01",
-    "update.js": "c799e447c64a9a88f6902a3aaf867b2ac9830071",
-    "version.js": "418f92f58c529a645607570aff249c4a507e9a54"
+    "update.js": "a659b06e30d32d7536801ad05ee3e7ca496fcc9a",
+    "version.js": "738ef7e1fdfd3c552fba75cf01f1e1661e26c06d"
   }
 }

@@ -275,6 +275,15 @@ const natureConfig = {
         background: "extension/TCK/imgs/cards/tck_lxy_9_sha.png",//这张属性杀的图片
       }
     ],
+    // 流星雨杀拾
+    [
+      'tck_lxy_10',//添加的属性id
+      '流星雨·拾',//添加的属性翻译
+      {
+        linked: true,//是否触发铁索
+        background: "extension/TCK/imgs/cards/tck_lxy_10_sha.png",//这张属性杀的图片
+      }
+    ],
   ],
   // 设置自定义属性的效果
   skills: function () {
@@ -1431,6 +1440,12 @@ const natureConfig = {
     lib.translate['tck_lxy_9_sha'] = '流星雨杀·玖'
     lib.translate['tck_lxy_9_sha_info'] = lib.translate['sha_nature_tck_lxy_9_info']
     lib.translate['tck_lxy_9_sha2'] = '流星雨杀·玖'
+    lib.translate['_tck_lxy_10_effect'] = '流星雨·拾'
+    lib.translate['_tck_lxy_10_effect_info'] = '命中后你可指定本杀属性'
+    lib.translate['sha_nature_tck_lxy_10_info'] = '出牌阶段，对你攻击范围内的一名角色使用。其须使用一张【闪】，否则你对其造成1点流星雨·拾属性伤害，命中后你可指定本杀属性。'
+    lib.translate['tck_lxy_10_sha'] = '流星雨杀·拾'
+    lib.translate['tck_lxy_10_sha_info'] = lib.translate['sha_nature_tck_lxy_10_info']
+    lib.translate['tck_lxy_10_sha2'] = '流星雨杀·拾'
     // ----------------------- 杀属性 end --------------------------
 
     // ---------------------- 闪属性 begin -------------------------
