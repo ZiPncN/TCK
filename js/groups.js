@@ -49,6 +49,7 @@ const groups = [
   { id: "tck_group_jin", short: "禁", name: "禁", config: { color: "", image: "", } },
   { id: "tck_group_xiong", short: "雄", name: "雄", config: { color: "", image: "", } },
   { id: "tck_group_jue", short: "绝", name: "绝", config: { color: "", image: "", } },
+  { id: "tck_group_lxy_liu", short: "流", name: "流星雨", config: { color: "", image: "", } },
 ]
 
 export default groups

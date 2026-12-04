@@ -7,6 +7,40 @@ export const globalSkills = [
 
 const initGlobalSkills = () => {
   //============================================全局技能============================================
+  lib.skill._tck_fanhui_effect = {
+    ruleSkill: true,
+    forced: true,
+    popup: false,
+    firstDo: true,
+    trigger: {
+      player: "useCard"
+    },
+    filter(event, player) {
+      return lib.config.extension_TCK_xinsanguo_effect && event.card && ['tck_fan_hui'].includes(get.name(event.card))
+    },
+    async content(event, trigger, player) {
+      game.playTCKAudio(`tck_usefanhui:mp3`)
+      await game.delay()
+      await player.chat('我跟你开玩笑呐！hhhh')
+    }
+  }
+  lib.skill._tck_dutao_effect = {
+    ruleSkill: true,
+    forced: true,
+    popup: false,
+    firstDo: true,
+    trigger: {
+      player: "useCard"
+    },
+    filter(event, player) {
+      return lib.config.extension_TCK_xinsanguo_effect && event.card && ['tck_card_du_tao', 'tck_card_du_ju'].includes(get.name(event.card))
+    },
+    async content(event, trigger, player) {
+      game.playTCKAudio(`tck_usedutao:mp3`)
+      await game.delay()
+      await player.chat('医死的人越多，医术越高明')
+    }
+  }
   lib.skill._tck_jiu_effect = {
     ruleSkill: true,
     forced: true,
@@ -16,16 +50,17 @@ const initGlobalSkills = () => {
       player: "useCard"
     },
     filter(event, player) {
-      return lib.config.extension_TCK_xinsanguo_effect && event.card && get.name(event.card) == 'jiu'
+      return lib.config.extension_TCK_xinsanguo_effect && event.card && ['jiu', 'tck_xiong_huang_jiu'].includes(get.name(event.card))
     },
     async content(event, trigger, player) {
       const no = Math.floor(Math.random() * 2) + 1
+      game.playTCKAudio(`tck_usejiu${no}:mp3`)
+      await game.delay()
       if (no == 1) {
         await player.chat('来，换大盏！')
       } else if (no == 2) {
         await player.chat('当浮一大白')
       }
-      game.playTCKAudio(`tck_usejiu${no}:mp3`)
     }
   }
   lib.skill._tck_zou_wei_shang_ji_effect = {

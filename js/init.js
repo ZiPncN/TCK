@@ -9,12 +9,14 @@ import r_cards from "./card/card_r.js"
 import cards from "./card/card.js"
 
 import guaiqi_characters from "./character/character_guaiqi.js"
+import lxy_characters from "./character/character_lxy.js"
 import mnzj_characters from "./character/character_mnzj.js"
 import r_characters from "./character/character_r.js"
 import characters from "./character/character.js"
 
 import initGlobalSkills, { globalSkills } from "./skill/skill_global.js"
 import guaiqi_skills from "./skill/skill_guaiqi.js"
+import lxy_skills from "./skill/skill_lxy.js"
 import mnzj_skills from "./skill/skill_mnzj.js"
 import skills from "./skill/skill.js"
 import r_skills from "./skill/skill_r.js"
@@ -147,7 +149,12 @@ const init = {
         null,
         true
       )
-      lib.tck_threeKingdomsVoice = ["啊——哈哈哈哈哈哈"]
+      lib.tck_threeKingdomsVoice = [
+        "啊——哈哈哈哈哈哈",
+        "可谓是，一对笑面虎，两头乌角鲨",
+        "我看，你是舍不得这张帅案吧！哼！",
+        "哈哈哈哈···啊哈哈哈哈哈哈哈",
+      ]
       ui.click.threeKingdomsVoice = () => {
         var player = game.me;
         if (!player) {
@@ -747,6 +754,18 @@ const init = {
         // characterIntro: { ...guaiqi_characters.characterIntro },
         translate: { ...guaiqi_characters.translate, ...guaiqi_skills.translate },
         skill: { ...guaiqi_skills.skill },
+      }
+    })
+    game.import('character', function () {
+      return {
+        name: "TCK_LXY",
+        connect: true,
+        character: { ...lxy_characters.character },
+        characterSort: lxy_characters.characterSort,
+        characterTitle: { ...lxy_characters.characterTitle },
+        // characterIntro: { ...lxy_characters.characterIntro },
+        translate: { ...lxy_characters.translate, ...lxy_skills.translate },
+        skill: { ...lxy_skills.skill },
       }
     })
     game.import('character', function () {

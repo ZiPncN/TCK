@@ -3,7 +3,7 @@ export const noNatures = ['tck_kan', 'tck_zhan', 'tck_she', 'tck_fei_dao', 'stab
 // 桃类基本牌
 export const taoList = ['tao', 'tck_ju', 'tck_li', 'tck_xiang_jiao', 'tck_card_su', 'tck_card_du_tao']
 const simShaNatures = ['tck_light', 'tck_kan', 'tck_zhan', 'tck_she', 'tck_she_fire', 'tck_she_thunder', 'tck_fei_dao', 'tck_water',
-  'tck_lxy_shu', 'tck_lxy_niu', 'tck_lxy_hu', 'tck_lxy_tu', 'tck_lxy_long', 'tck_lxy_she', 'tck_lxy_ma', 'tck_lxy_yang', 'tck_lxy_gou', 'tck_lxy_zhu',
+  'tck_lxy_shu', 'tck_lxy_niu', 'tck_lxy_hu', 'tck_lxy_tu', 'tck_lxy_long', 'tck_lxy_she', 'tck_lxy_ma', 'tck_lxy_yang', 'tck_lxy_hou', 'tck_lxy_ji', 'tck_lxy_gou', 'tck_lxy_zhu',
   'tck_lxy_1', 'tck_lxy_2', 'tck_lxy_3', 'tck_lxy_4', 'tck_lxy_5', 'tck_lxy_6', 'tck_lxy_7', 'tck_lxy_8', 'tck_lxy_9', 'tck_lxy_10',]
 const natureConfig = {
   shaNatures: [
@@ -173,6 +173,24 @@ const natureConfig = {
       {
         linked: true,
         background: "extension/TCK/imgs/cards/tck_lxy_yang_sha.png",
+      }
+    ],
+    // 流星雨猴杀
+    [
+      'tck_lxy_hou',
+      '流星雨·猴',
+      {
+        linked: true,
+        background: "extension/TCK/imgs/cards/tck_lxy_hou_sha.png",
+      }
+    ],
+    // 流星雨鸡杀
+    [
+      'tck_lxy_ji',
+      '流星雨·鸡',
+      {
+        linked: true,
+        background: "extension/TCK/imgs/cards/tck_lxy_ji_sha.png",
       }
     ],
     // 流星雨狗杀
@@ -730,6 +748,52 @@ const natureConfig = {
         trigger.directHit.addArray(trigger.targets.filter(t => player.getStorage("tck_lxy_yang_deeffect")?.includes(t)))
       }
     }
+    lib.skill['_tck_lxy_hou_effect'] = {
+      ruleSkill: true,
+      logTarget: 'player',
+      forced: true,
+      lastDo: true,
+      trigger: { source: 'damageBefore' },
+      filter(event, player) {
+        return event.hasNature('tck_lxy_hou')
+      },
+      async content(event, trigger, player) {
+        const target = trigger.player
+        if (target.name != 'tck_lxy_dongwu') {
+          await target.reinitCharacter(target.name, 'tck_lxy_dongwu')
+          target.maxHp = target.maxHp - 1
+          await target.update()
+        }
+      }
+    }
+    lib.skill['_tck_lxy_ji_effect'] = {
+      ruleSkill: true,
+      forced: true,
+      lastDo: true,
+      trigger: { source: 'damageBefore' },
+      filter(event, player) {
+        return event.hasNature('tck_lxy_ji')
+      },
+      async content(event, trigger, player) {
+        if (!player.hasSkill('tck_lxy_ji_fei')) {
+          await player.addSkill('tck_lxy_ji_fei')
+        }
+      }
+    }
+    lib.skill['tck_lxy_ji_fei'] = {
+      unique: true,
+      charlotte: true,
+      mod: {
+        targetEnabled(card, player, target, now) {
+          if (get.name(card) == "sha" || get.type2(card) == "trick") {
+            return player.countCards("e", e => {
+              const name = get.translation(get.name(e)) || '';
+              return /[弓箭弩枪]/.test(name);
+            }) > 0;
+          }
+        }
+      },
+    }
     lib.skill['_tck_lxy_gou_effect'] = {
       ruleSkill: true,
       logTarget: 'player',
@@ -737,10 +801,12 @@ const natureConfig = {
       lastDo: true,
       trigger: { source: 'damageBefore' },
       filter(event, player) {
-        return event.hasNature('tck_lxy_gou') && !player.hasSkill('gzbuqu');
+        return event.hasNature('tck_lxy_gou')
       },
       async content(event, trigger, player) {
-        await player.addSkill("gzbuqu")
+        if (!player.hasSkill('gzbuqu')) {
+          await player.addSkill("gzbuqu")
+        }
       }
     }
     lib.skill['_tck_lxy_zhu_effect'] = {
@@ -1063,6 +1129,27 @@ const natureConfig = {
         await trigger.player.link(true)
       }
     }
+    lib.skill['_tck_lxy_10_effect'] = {
+      ruleSkill: true,
+      forced: true,
+      firstDo: true,
+      trigger: { source: 'damageBefore' },
+      filter(event, player) {
+        return event.hasNature('tck_lxy_10')
+      },
+      async content(event, trigger, player) {
+        const list = lib.linked.slice(0).filter(link => link != "tck_lxy_10").filter(link => link != "kami")
+        const options = list.map(link => ["基本", "", "sha", link])
+        const result = await player.chooseButton([`你可以将${get.translation(trigger.card)}转换为以下属性之一`, [options, 'vcard']])
+          .forResult()
+        if (result?.links[0][3]) {
+          player.popup(`${get.translation(result.links[0][3])}杀`, result.links[0][3])
+          game.log(trigger.card, "被转为了", `${get.translation(result.links[0][3])}`, "属性")
+          game.setNature(trigger.card, result.links[0][3]);
+          trigger.nature = result.links[0][3]
+        }
+      }
+    }
     // ----------------------- 杀属性 end --------------------------
 
     // ---------------------- 闪属性 begin -------------------------
@@ -1371,6 +1458,20 @@ const natureConfig = {
     lib.translate['tck_lxy_yang_sha_info'] = lib.translate['sha_nature_tck_lxy_yang_info']
     lib.translate['tck_lxy_yang_sha2'] = '流星雨杀·羊'
     lib.translate['tck_lxy_yang_deeffect'] = '流星雨·羊'
+    lib.translate['_tck_lxy_hou_effect'] = '流星雨·猴'
+    lib.translate['_tck_lxy_hou_effect_info'] = '命中人变成动物，武将换为动物，动物武将为白板'
+    lib.translate['sha_nature_tck_lxy_hou_info'] = '出牌阶段，对你攻击范围内的一名角色使用。其须使用一张【闪】，否则你对其造成1点流星雨·猴属性伤害，命中人变成动物，武将换为动物，动物武将为白板。'
+    lib.translate['tck_lxy_hou_sha'] = '流星雨杀·猴'
+    lib.translate['tck_lxy_hou_sha_info'] = lib.translate['sha_nature_tck_lxy_hou_info']
+    lib.translate['tck_lxy_hou_sha2'] = '流星雨杀·猴'
+    lib.translate['_tck_lxy_ji_effect'] = '流星雨·鸡'
+    lib.translate['_tck_lxy_ji_effect_info'] = '此杀命中获得技能飞，因在天上所装备弓、箭、弩、枪才可被杀到，锦也才能被选中'
+    lib.translate['sha_nature_tck_lxy_ji_info'] = '出牌阶段，对你攻击范围内的一名角色使用。其须使用一张【闪】，否则你对其造成1点流星雨·鸡属性伤害，此杀命中获得技能飞，因在天上所装备弓、箭、弩、枪才可被杀到，锦也才能被选中。'
+    lib.translate['tck_lxy_ji_sha'] = '流星雨杀·鸡'
+    lib.translate['tck_lxy_ji_sha_info'] = lib.translate['sha_nature_tck_lxy_ji_info']
+    lib.translate['tck_lxy_ji_sha2'] = '流星雨杀·鸡'
+    lib.translate['tck_lxy_ji_fei'] = '飞'
+    lib.translate['tck_lxy_ji_fei_info'] = '因在天上所装备弓、箭、弩、枪才可被杀到，锦也才能被选中。'
     lib.translate['_tck_lxy_gou_effect'] = '流星雨·狗'
     lib.translate['_tck_lxy_gou_effect_info'] = '此杀命中得不屈'
     lib.translate['sha_nature_tck_lxy_gou_info'] = '出牌阶段，对你攻击范围内的一名角色使用。其须使用一张【闪】，否则你对其造成1点流星雨·狗属性伤害，此杀命中得不屈。'
