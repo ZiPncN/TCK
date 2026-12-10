@@ -51,6 +51,8 @@ export default function () {
                     3: "tvv.tw镜像源",
                     4: "gh.dpik镜像源",
                     5: "github.tbap镜像源",
+                    6: "icu镜像源",
+                    7: "ghproxy.kilvn镜像源",
                 },
             },
             update_method: {

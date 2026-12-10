@@ -1,8 +1,8 @@
 import { lib, game, ui, get, ai, _status } from "../../../noname.js"
 export const noNatures = ['tck_kan', 'tck_zhan', 'tck_she', 'tck_fei_dao', 'stab']
 // 桃类基本牌
-export const taoList = ['tao', 'tck_ju', 'tck_li', 'tck_xiang_jiao', 'tck_card_su', 'tck_card_du_tao']
-const simShaNatures = ['tck_light', 'tck_kan', 'tck_zhan', 'tck_she', 'tck_she_fire', 'tck_she_thunder', 'tck_fei_dao', 'tck_water',
+export const taoList = ['tao', 'tck_ju', 'tck_li', 'tck_xiang_jiao', 'tck_card_su', 'tck_card_du_tao', 'tck_card_du_ju']
+const simShaNatures = ['tck_light', 'tck_kan', 'tck_zhan', 'tck_she', 'tck_she_fire', 'tck_she_thunder', 'tck_fei_dao', 'tck_water', 'tck_du',
   'tck_lxy_shu', 'tck_lxy_niu', 'tck_lxy_hu', 'tck_lxy_tu', 'tck_lxy_long', 'tck_lxy_she', 'tck_lxy_ma', 'tck_lxy_yang', 'tck_lxy_hou', 'tck_lxy_ji', 'tck_lxy_gou', 'tck_lxy_zhu',
   'tck_lxy_1', 'tck_lxy_2', 'tck_lxy_3', 'tck_lxy_4', 'tck_lxy_5', 'tck_lxy_6', 'tck_lxy_7', 'tck_lxy_8', 'tck_lxy_9', 'tck_lxy_10',]
 const natureConfig = {
@@ -102,7 +102,17 @@ const natureConfig = {
         color: [135, 211, 248],//使用属性杀指定目标的指示线卡牌字体颜色
       }
     ],
-
+    // 毒属性
+    [
+      'tck_du',
+      '毒',
+      {
+        linked: true,
+        background: "extension/TCK/imgs/cards/tck_du_sha.png",
+        lineColor: [34, 139, 34],
+        color: [34, 139, 34],
+      }
+    ],
     // 流星雨鼠杀
     [
       'tck_lxy_shu',
@@ -494,6 +504,41 @@ const natureConfig = {
         //   }
         // },
       },
+    }
+
+    lib.skill['_tck_du_effect'] = {
+      ruleSkill: true,
+      logTarget: 'player',
+      lastDo: true,
+      forced: true,
+      popup: false,
+      trigger: { source: 'damageBefore' },
+      filter(event, player) {
+        return event.hasNature('tck_du');
+      },
+      async content(event, trigger, player) {
+        const target = trigger.player
+        if (!target.hasSkill('tck_du_debuff')) {
+          await target.addSkill('tck_du_debuff')
+        }
+      }
+    }
+    lib.skill['tck_du_debuff'] = {
+      ruleSkill: true,
+      mark: true,
+      marktext: '毒',
+      intro: {
+        name: '中毒负面效果',
+        content: '回合结束失去1点体力'
+      },
+      forced: true,
+      trigger: {
+        player: "phaseJieshu"
+      },
+      async content(event, trigger, player) {
+        await player.loseHp(1)
+        await player.removeSkill("tck_du_debuff")
+      }
     }
 
     lib.skill['tck_lxy_shu_skill'] = {
@@ -1407,6 +1452,13 @@ const natureConfig = {
     lib.translate['tck_water_sha'] = '水杀'
     lib.translate['tck_water_sha_info'] = lib.translate['sha_nature_tck_water_info']
     lib.translate['tck_water_sha2'] = '水杀'
+    lib.translate['_tck_du_effect'] = '毒杀'
+    lib.translate['_tck_du_effect_info'] = '命中后令对方获得中毒效果，于回合结束失去1体力。'
+    lib.translate['sha_nature_tck_du_info'] = '出牌阶段，对你攻击范围内的一名角色使用。其须使用一张【闪】，否则你对其造成1点毒属性伤害，命中后令对方获得中毒效果，于回合结束失去1体力。'
+    lib.translate['tck_du_sha'] = '毒杀'
+    lib.translate['tck_du_sha_info'] = lib.translate['sha_nature_tck_du_info']
+    lib.translate['tck_du_sha2'] = '毒杀'
+    lib.translate['tck_du_debuff'] = '中毒'
 
     lib.translate['_tck_lxy_shu_effect'] = '流星雨·鼠'
     lib.translate['_tck_lxy_shu_effect_info'] = '此杀命中可多得一个回合，不能摸牌'
@@ -1649,6 +1701,9 @@ const natureConfig = {
     if (!lib.cardPack.TCK_LXY) {
       lib.cardPack.TCK_LXY = []
     }
+    if (!lib.cardPack.TCK_DU) {
+      lib.cardPack.TCK_DU = []
+    }
     if (!lib.element.card.inits) lib.element.card.inits = []
     lib.element.card.setMark = function (skill, player) {
       var card = this;
@@ -1727,6 +1782,8 @@ const natureConfig = {
       lib.translate[nature] = translation
       if (nature.startsWith('tck_lxy')) {
         lib.cardPack.TCK_LXY.add(nature + '_sha')
+      } else if (nature == 'tck_du') {
+        lib.cardPack.TCK_DU.add(nature + '_sha')
       } else {
         lib.cardPack.TCK.add(nature + '_sha')
       }

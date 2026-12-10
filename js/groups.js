@@ -50,6 +50,7 @@ const groups = [
   { id: "tck_group_xiong", short: "雄", name: "雄", config: { color: "", image: "", } },
   { id: "tck_group_jue", short: "绝", name: "绝", config: { color: "", image: "", } },
   { id: "tck_group_lxy_liu", short: "流", name: "流星雨", config: { color: "", image: "", } },
+  { id: "tck_group_BOSS", short: "BOSS", name: "BOSS", config: { color: "", image: "", } },
 ]
 
 export default groups

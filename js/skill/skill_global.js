@@ -50,16 +50,19 @@ const initGlobalSkills = () => {
       player: "useCard"
     },
     filter(event, player) {
-      return lib.config.extension_TCK_xinsanguo_effect && event.card && ['jiu', 'tck_xiong_huang_jiu'].includes(get.name(event.card))
+      return lib.config.extension_TCK_xinsanguo_effect && event.card && ['jiu', 'tck_xiong_huang_jiu', 'tck_card_du_jiu'].includes(get.name(event.card))
     },
     async content(event, trigger, player) {
-      const no = Math.floor(Math.random() * 2) + 1
-      game.playTCKAudio(`tck_usejiu${no}:mp3`)
-      await game.delay()
-      if (no == 1) {
-        await player.chat('来，换大盏！')
-      } else if (no == 2) {
-        await player.chat('当浮一大白')
+      const target = trigger.targets[0]
+      if (target) {
+        const no = Math.floor(Math.random() * 2) + 1
+        game.playTCKAudio(`tck_usejiu${no}:mp3`)
+        await game.delay()
+        if (no == 1) {
+          await target.chat('来，换大盏！')
+        } else if (no == 2) {
+          await target.chat('当浮一大白')
+        }
       }
     }
   }

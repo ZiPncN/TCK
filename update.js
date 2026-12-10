@@ -9,7 +9,7 @@ const EXTNAME = "TCK";
 export const DEFAULT_REPO = "https://raw.githubusercontent.com/ZiPncN/TCK/refs/heads/master";
 // 镜像源前缀，顺序与 main/config.js 的 update_source 选项一致
 const MIRRORS = ["", "https://gh-proxy.com/", "https://hk.gh-proxy.com/", "https://tvv.tw/",
-	"https://gh.dpik.top/", "https://github.tbap.top/"];
+	"https://gh.dpik.top/", "https://github.tbap.top/", "https://ghproxy.icu/", "https://ghproxy.kilvn.com/"];
 // 只属于本地开发的文件：不参与更新、也不会被清理逻辑误删
 const LOCAL_ONLY = [
 	/(^|\/)backup(\/|$)/i,

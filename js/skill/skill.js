@@ -1009,7 +1009,7 @@ export const skills = {
               const evt = player.getHistory("sourceDamage")[0]
               if (get.color(trigger.card) == "red") {
                 await evt.player.recover(1)
-              } else if (get.color(trigger.card) == "black", evt => evt.card == trigger.card) {
+              } else if (get.color(trigger.card) == "black") {
                 //本轮不能对你使用牌
                 await player.addTempSkill("tck_gao_xiao_deeffect", { global: "roundStart" })
               }

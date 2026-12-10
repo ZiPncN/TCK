@@ -1,6 +1,7 @@
 import { lib, game, ui, get, ai, _status } from "../../../noname.js"
 
 import character_cards from "./card/card_character.js"
+import boss_cards from "./card/card_boss.js"
 import du_cards from "./card/card_du.js"
 import ex_cards from "./card/card_ex.js"
 import lxy_cards from "./card/card_lxy.js"
@@ -8,6 +9,7 @@ import mnzj_cards from "./card/card_mnzj.js"
 import r_cards from "./card/card_r.js"
 import cards from "./card/card.js"
 
+import boss_characters from "./character/character_boss.js"
 import guaiqi_characters from "./character/character_guaiqi.js"
 import lxy_characters from "./character/character_lxy.js"
 import mnzj_characters from "./character/character_mnzj.js"
@@ -15,6 +17,7 @@ import r_characters from "./character/character_r.js"
 import characters from "./character/character.js"
 
 import initGlobalSkills, { globalSkills } from "./skill/skill_global.js"
+import boss_skills from "./skill/skill_boss.js"
 import guaiqi_skills from "./skill/skill_guaiqi.js"
 import lxy_skills from "./skill/skill_lxy.js"
 import mnzj_skills from "./skill/skill_mnzj.js"
@@ -561,6 +564,27 @@ const init = {
       return this.hasSkill("tck_tang_ping") || this.hasSkill("tck_ji")
     }
     /**
+     * 
+     * @param { String } from
+     * @param { String } to 
+     * @param { boolean } maxHpFlag 是否设置maxHp
+     * @param { number } maxHp maxHp的值
+     */
+    lib.element.player.tckChangeCharacter = function (from, to, maxHpFlag, maxHp) {
+      const res = this.reinitCharacter(from, to)
+      if (maxHpFlag) {
+        if (!!maxHp) {
+          this.maxHp = maxHp
+        } else {
+          const info = get.character(to)
+          this.maxHp = info.maxHp
+          this.hp = info.hp
+        }
+        this.update()
+      }
+      return res
+    }
+    /**
      * 判断是否有XX扩展
      * @param {*} ext  扩展名
      * @returns 
@@ -726,6 +750,9 @@ const init = {
     if (lib.card?.list && lib.config.cards.some(cards => cards == 'TCK_MNZJ')) {
       lib.card.list.addArray(mnzj_cards.list);
     }
+    if (lib.card?.list && lib.config.cards.some(cards => cards == 'TCK_BOSS')) {
+      lib.card.list.addArray(boss_cards.list);
+    }
   },
   precontent() {
     // 添加势力
@@ -751,7 +778,6 @@ const init = {
         character: { ...guaiqi_characters.character },
         characterSort: guaiqi_characters.characterSort,
         characterTitle: { ...guaiqi_characters.characterTitle },
-        // characterIntro: { ...guaiqi_characters.characterIntro },
         translate: { ...guaiqi_characters.translate, ...guaiqi_skills.translate },
         skill: { ...guaiqi_skills.skill },
       }
@@ -763,7 +789,6 @@ const init = {
         character: { ...lxy_characters.character },
         characterSort: lxy_characters.characterSort,
         characterTitle: { ...lxy_characters.characterTitle },
-        // characterIntro: { ...lxy_characters.characterIntro },
         translate: { ...lxy_characters.translate, ...lxy_skills.translate },
         skill: { ...lxy_skills.skill },
       }
@@ -775,7 +800,6 @@ const init = {
         character: { ...r_characters.character },
         characterSort: r_characters.characterSort,
         characterTitle: { ...r_characters.characterTitle },
-        // characterIntro: { ...r_characters.characterIntro },
         translate: { ...r_characters.translate, ...r_skills.translate },
         skill: { ...r_skills.skill },
       }
@@ -787,9 +811,19 @@ const init = {
         character: { ...mnzj_characters.character },
         characterSort: mnzj_characters.characterSort,
         characterTitle: { ...mnzj_characters.characterTitle },
-        // characterIntro: { ...r_characters.characterIntro },
         translate: { ...mnzj_characters.translate, ...mnzj_skills.translate },
         skill: { ...mnzj_skills.skill },
+      }
+    })
+    game.import('character', function () {
+      return {
+        name: "TCK_BOSS",
+        connect: true,
+        character: { ...boss_characters.character },
+        characterSort: boss_characters.characterSort,
+        characterTitle: { ...boss_characters.characterTitle },
+        translate: { ...boss_characters.translate, ...boss_skills.translate },
+        skill: { ...boss_skills.skill },
       }
     })
     //---------------------- 添加武将 end ----------------------
@@ -892,6 +926,21 @@ const init = {
     if (!lib.config.cards.includes('TCK_MNZJ')) lib.config.cards.remove('TCK_MNZJ');
     lib.translate['TCK_MNZJ'] = 'TCK_MNZJ';
     if (!lib.config.TCK_MNZJ) game.saveConfig('cards', lib.config.cards.concat('TCK_MNZJ')), game.saveConfig('TCK_MNZJ', true);
+
+    game.import('card', function () {
+      return {
+        name: "TCK_BOSS",
+        connect: true,
+        translate: { ...boss_cards.translate },
+        card: { ...boss_cards.card },
+        skill: { ...boss_cards.skill },
+      }
+    })
+    lib.config.all.cards.push('TCK_BOSS');
+    if (!lib.config.cards.includes('TCK_BOSS')) lib.config.cards.remove('TCK_BOSS');
+    lib.translate['TCK_BOSS'] = 'TCK_BOSS';
+    if (!lib.config.TCK_BOSS) game.saveConfig('cards', lib.config.cards.concat('TCK_BOSS')), game.saveConfig('TCK_BOSS', true);
+
     //---------------------- 添加卡牌 end ----------------------
 
     // 添加自定义属性
