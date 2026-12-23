@@ -1,6 +1,6 @@
 {
-  "version": "1.6.4",
-  "update": "1.新增卡牌【毒酒】、【毒杀】\n2.新增Boss武将【吕布】\n3.修复bug",
+  "version": "1.6.4.1",
+  "update": "新增BOSS吕布专属装备【无双方天戟】",
   "files": {
     "audio/bgm/TCK.mp3": "b4ced822920898838101ec36e624c56e1b980b62",
     "audio/bgm/tck_guanyu_song1.mp3": "9ea218462ea505146d93f9217ec01a6f33bb988d",
@@ -36,6 +36,7 @@
     "imgs/cards/tck_bian_ya_qi.png": "0627a023dec9c5237a875655ffc97671fb21f65e",
     "imgs/cards/tck_bing_tian_xue_di.png": "3c3daa44368919241562717292a9e433c1a647c1",
     "imgs/cards/tck_bi_shan.png": "c3c619d5012890154fa12035f93a698b8b3f558e",
+    "imgs/cards/tck_boss_wu_shaung_fang_tian_ji.png": "7f2cf786523791abfeb4aec73228d7e0bacd71cf",
     "imgs/cards/tck_bu_tian_shi.png": "e9b4cc415fc950a6283a28707812cafe17a84ad8",
     "imgs/cards/tck_card_ao_zhan.png": "acc30e40b947ff95c53606b6a984d8343ec07eda",
     "imgs/cards/tck_card_bei.png": "df5677e94bc3c21c742b4c4ffde4ae0efb6179d8",
@@ -413,9 +414,9 @@
     "imgs/charactors/tck_zlm.jpg": "85d020665a380c20ce91ed0572ee9379bb49bb1a",
     "imgs/charactors/tck_zpy.jpg": "df5602bf318659f0374baf992593d7c2000c96f8",
     "imgs/groups/tck_group_Z.jpg": "4d899d625043c97fb6c85f55907610eac33a7625",
-    "info.json": "d600ae60f43e3859db7e7ad1975fc3efb66ec5b4",
+    "info.json": "d913d6366d20966a66709f56d73e043462ae148e",
     "js/card/card.js": "7b4d85870f08a08faa16f0f3e5799f32ec146a56",
-    "js/card/card_boss.js": "7fcb944b05c6e0e53775daee4cd1852580af4712",
+    "js/card/card_boss.js": "3f7dd6ab16311e1d7d4f944e15555dca1a40e6ed",
     "js/card/card_character.js": "b1069c8b2892bb73ccc135d89f69f200aacd3944",
     "js/card/card_du.js": "9871b07b36eabe21546b01bdf6142507f16fdf47",
     "js/card/card_ex.js": "b8babc9f21c4194e5c3183ff372966b47ae41d81",
@@ -423,7 +424,7 @@
     "js/card/card_mnzj.js": "08263fd9c8a2cd10877ff5930657e7ee7f7c5bd3",
     "js/card/card_r.js": "abeefd6fd19bce820a1e1f27d0ad581312c92599",
     "js/character/character.js": "2149b2de0bc9c68ae0492d4f7cc37f79ef8330af",
-    "js/character/character_boss.js": "09f58ec352d3d54bd6f7b3b9de198010592ed6f8",
+    "js/character/character_boss.js": "c495e2aaeeab0dc04fab430beb1c3ab94c982566",
     "js/character/character_guaiqi.js": "1cf84592b99cfebb83af7fc3d5615adbb3b5cb12",
     "js/character/character_lxy.js": "61e2c011dae959a933a698f79bcd1cda8130532c",
     "js/character/character_mnzj.js": "533001d2664ce4b98b79823ceddffc9249ab15eb",
@@ -432,8 +433,8 @@
     "js/init.js": "20fae454d3fb856abf435bb056a5d872eb8e32ad",
     "js/natures.js": "7c42c78633f5e376dfb4de059eb52f3e10d06a0d",
     "js/reinit.js": "f3952d09dd00318a754e7c2e8248b718b35bb805",
-    "js/skill/skill.js": "51b1f4c8abaff88929d8b2fcae28641256815194",
-    "js/skill/skill_boss.js": "5b05e01946ad03ac26c3f8ccdfc90d89e74ed144",
+    "js/skill/skill.js": "fe4e846658e90068ffea5f76e8709b49f70a74b8",
+    "js/skill/skill_boss.js": "b65eaa6e5d343fd7ace66f165d1a12e64fdf5b33",
     "js/skill/skill_global.js": "348c23b358d87b75efb11b14599baced34845274",
     "js/skill/skill_guaiqi.js": "fa6dec68fdd35d68386842c45c4057de3d10cd4c",
     "js/skill/skill_lxy.js": "bdbb916ec95ad6b702aa995d2b0b1470c88b329e",
@@ -444,6 +445,6 @@
     "prefix.md": "1e7c120650db4eb6adecc15a1c840ad8b84201b3",
     "README.md": "fddfcfe5e42c0ee692454a4f65d8cafdc7a01e01",
     "update.js": "08dd9bc77ce3f649c679a554b09cec0bec315524",
-    "version.js": "7829f619e91782bf56320a45a3c55ca875a2e6e6"
+    "version.js": "1dff9cbf0c29b59be46511fb22dd73c3c5b0bf8b"
   }
 }

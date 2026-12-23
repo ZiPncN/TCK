@@ -8249,7 +8249,6 @@ export const skills = {
           trigger.num++
         } else if (trigger.player.hasSex("male")) {
           await player.recover(1)
-          await trigger.cancel()
         }
       }
     },
@@ -8259,7 +8258,7 @@ export const skills = {
       },
       forced: true,
       filter(event, player) {
-        return event.num + player.hp > player.maxHp
+        return event.num + player.hp > player.maxHp || player.hp == player.maxHp
       },
       async content(event, trigger, player) {
         await player.loseHp(1)

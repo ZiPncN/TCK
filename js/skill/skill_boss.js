@@ -65,6 +65,22 @@ export const boss_skills = {
         await player.gainPlayerCard("he", 1, trigger.player, true)
       }
     },
+    "tck_boss_wu_shaung_fang_tian_ji_join": {
+      trigger: {
+        global: "phaseBefore",
+        player: "enterGame"
+      },
+      popup: false,
+      forced: true,
+      filter(event, player) {
+        return (event.name !== "phase" || game.phaseNumber === 0) && !lib.inpile.includes("tck_boss_wu_shaung_fang_tian_ji");
+      },
+      async content(event, trigger, player) {
+        const card = game.createCard2("tck_boss_wu_shaung_fang_tian_ji", "heart", 13)
+        game.broadcastAll(() => void lib.inpile.add("tck_boss_wu_shaung_fang_tian_ji"))
+        game.cardsGotoPile(card, () => ui.cardPile.childNodes[get.rand(0, ui.cardPile.childNodes.length - 1)])
+      },
+    },
   },
   translate: {
     "tck_boss_lvbu_li_yu": "利驭",
